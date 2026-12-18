@@ -315,6 +315,14 @@ scaffold-eth-2 (Next.js), deployed on Vercel. The owner connects their own walle
 | Agent status | `agent`, `agentExpiry`, `paused`; a big **Revoke** button |
 | Blocked attempts (red rows) | the agent EOA's failed txs via the Basescan (Etherscan v2) API, with custom errors decoded (see D7) |
 
+**As built (Phase 4, 19 Dec):**
+- All of the sections above are on one page (`/`). Policy writes other than pause stay on Scaffold's `/debug` page.
+- History comes from `GET /api/activity`. It reads the wallet's and the registry's logs and the failed transactions *to the wallet* (from any sender, not only the agent). Each failed transaction is replayed at the block before it to recover the revert data, which the public RPC still serves for blocks long past.
+- Sources: Etherscan v2, with the key server-side only, then Blockscout with no key.
+- Live state (agent, cap, balance, pending status) is read by the page every 3 s.
+- The default view starts at `resetBlock`, which `ResetDemo` writes to `data/addresses.json`; "All history" shows everything since deployment.
+- Verification fees are grouped into one row per burst.
+
 ---
 
 ## 5. Demo scenes ↔ rules

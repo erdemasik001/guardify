@@ -15,7 +15,10 @@ export const DEFAULT_ALCHEMY_API_KEY = "IZYEU2cWBgnFmgiTAgpWD";
 
 const scaffoldConfig = {
   // The networks on which your DApp is live
-  targetNetworks: [chains.foundry, chains.baseSepolia],
+  // Base Sepolia by default. NEXT_PUBLIC_GUARDIFY_FORK=true targets a local anvil fork of it (chain id 31337),
+  // used to test the owner buttons with a burner wallet.
+  targetNetworks:
+    process.env.NEXT_PUBLIC_GUARDIFY_FORK === "true" ? ([chains.foundry] as const) : ([chains.baseSepolia] as const),
   // The interval at which your front-end polls the RPC servers for new data (it has no effect if you only target the local network (default is 4000))
   pollingInterval: 3000,
   // This is ours Alchemy's default API key.
@@ -26,8 +29,7 @@ const scaffoldConfig = {
   // If you want to use a different RPC for a specific network, you can add it here.
   // The key is the chain ID, and the value is the HTTP RPC URL
   rpcOverrides: {
-    // Example:
-    // [chains.mainnet.id]: "https://mainnet.rpc.buidlguidl.com",
+    [chains.baseSepolia.id]: process.env.NEXT_PUBLIC_BASE_SEPOLIA_RPC || "https://sepolia.base.org",
   },
   // This is ours WalletConnect's default project ID.
   // You can get your own at https://cloud.walletconnect.com
