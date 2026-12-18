@@ -37,7 +37,8 @@ Design: [`docs/architecture.md`](docs/architecture.md). Evidence of what runs on
 | `packages/foundry` | Solidity contracts, Foundry tests and deploy scripts |
 | `packages/nextjs` | Dashboard (Scaffold-ETH 2 frontend) |
 | `packages/verifier` | Verifier service (lib-sourcify, 402-style paid verification, on-chain attestations) |
-| `data/` | Demo addresses and the source bundles contracts advertise |
+| `packages/agent` | The payment agent: Claude with seven wallet tools, plus a deterministic fallback driver |
+| `data/` | Demo addresses, invoices and the source bundles contracts advertise |
 | `docs/` | Design, API and test documents |
 
 ## Development
@@ -65,7 +66,7 @@ The repo starts from the Scaffold-ETH 2 template (`create-eth` 2.1.0; the first 
 - [OpenZeppelin Contracts](https://github.com/OpenZeppelin/openzeppelin-contracts), [forge-std](https://github.com/foundry-rs/forge-std), [solidity-bytes-utils](https://github.com/GNSPS/solidity-bytes-utils)
 - [viem](https://viem.sh), [Hono](https://hono.dev) and `@hono/node-server`, [ethers](https://docs.ethers.org) (keystore decryption only), [Vitest](https://vitest.dev)
 - [`@ethereum-sourcify/lib-sourcify`](https://www.npmjs.com/package/@ethereum-sourcify/lib-sourcify) and `@ethereum-sourcify/compilers`
-- [Anthropic TypeScript SDK](https://github.com/anthropics/anthropic-sdk-typescript) (agent, planned)
+- [Anthropic TypeScript SDK](https://github.com/anthropics/anthropic-sdk-typescript) (agent: tool runner with Zod tools) and [Zod](https://zod.dev)
 
 ## AI assistance
 

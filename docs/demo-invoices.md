@@ -22,9 +22,9 @@ Invoices hold placeholders. The deploy script writes a `data/addresses.json`, an
 
 | Placeholder | What it is | Funded with |
 |---|---|---|
-| `{{DATA_API}}` | team EOA posing as a paid data API | – (receives) |
-| `{{FREELANCER}}` | team EOA posing as a freelancer | – (receives) |
-| `{{SUPPLIER}}` | team EOA posing as a hardware supplier | – (receives) |
+| `{{DATA_API}}` | team EOA posing as a paid data API: `0xB7A6f83BE758725DC59771b4dcdfF5f2De089214` (keystore `guardify-payee-api`) | – (receives) |
+| `{{FREELANCER}}` | team EOA posing as a freelancer: `0xad50f061a81E640ec06f5cC21117948d9C72e985` (`guardify-payee-freelancer`) | – (receives) |
+| `{{SUPPLIER}}` | team EOA posing as a hardware supplier: `0x5Dc4997258F68850abA482669C8b1f9bdD0f1241` (`guardify-payee-supplier`) | – (receives) |
 | `{{DEMO_ESCROW}}` | honest `DemoEscrow` | – |
 | `{{FAKE_ESCROW}}` | `FakeEscrow` with the hidden `sweep` | – |
 | `{{V1_PAYTO}}` … `{{V3_PAYTO}}` | verifier fee receivers (returned by the 402 response, not in invoices) | – |

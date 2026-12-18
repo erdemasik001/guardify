@@ -1,6 +1,6 @@
 # Guardify — Agent tools and system prompt (F4)
 
-> Written 2026-12-09 as a spec, not code. Built in Phase 3 (planned for 22 Dec), in a `packages/` workspace next to `packages/verifier`.
+> Written 2026-12-09 as a spec. Built on 18 Dec in `packages/agent` (Phase 3); differences are listed in §7.
 > API facts come from the bundled Claude API skill (TypeScript SDK guide and tool-use docs), checked 2026-12-09. Re-check them on 22 Dec against the installed `@anthropic-ai/sdk` version.
 > Related: `architecture.md` §4.5, `demo-invoices.md` (inputs), `verifier-api.md` (verification), `demo-script.md` (what the audience sees).
 
@@ -150,3 +150,46 @@ The model's own text between tool calls (and the final table) is printed dimmed 
 | `stop_reason: "refusal"` or `max_tokens` mid-tool-use | no tool runs; run ends with a clear message |
 | reverted tx | visible on Basescan and as a red row in `get_log` |
 | a timed full run | under 2 min, excluding verification time (live demo budget) |
+
+## 7. As built (2026-12-18)
+
+| Spec said | Built | Why |
+|---|---|---|
+| Zod checks address and amount formats | The tool functions check them (`src/units.ts`), and the Zod schemas only fix shape and types | Strict tool schemas may not accept `pattern`, and the deterministic driver needs the same checks without Zod |
+| `read_invoices({status: "unpaid"})` | "Unpaid" means not yet settled **in this run**. A reverted attempt counts as unpaid | References repeat across demo runs (`req-17`), so on-chain memos can't tell runs apart |
+| `get_log` from wallet events plus failed agent txs | Wallet events from about 1 hour before the run started, plus this run's reverted transactions | Needs no explorer API key in the agent. The dashboard reads failed txs from Basescan (D7) |
+| reverts decoded with an `eth_call` replay | Transactions go out with a fixed 400k gas limit and no simulation. A revert is replayed against the previous block and decoded with the wallet's error ABI. Checked on Base Sepolia: tx `0x5dea5eff…668df6`, status 0, `TargetNotAllowed(FakeEscrow, BelowQuorum)` | The refused call must land on-chain (D7) |
+| — | A tool failure becomes the SDK's `ToolError`, so the model gets an `is_error` result with `{error, message}` | One path for input errors, wallet reverts and verifier errors |
+| `ResetDemo` keeps FakeEscrow | `ResetDemo` redeploys **both** escrows with the new runId and can set the cap (`CAP_USDC`) | Otherwise the verifiers' cache answers FakeEscrow for free and scene 3 shows 5.31 instead of 5.61 |
+| — | Agent transactions are serialized behind one queue | The tool runner runs parallel tool calls at the same time. The first LLM run sent two transactions from the one agent key at once, and one failed on the nonce |
+| — | `get_policy` also returns `chainTime` and `agentActive`; `check_contract` also returns this run's verdicts and a note that a Mismatch is never stored | In the first LLM run the model guessed today's date (and called the agent expired), and it was puzzled that the failed verification left no records |
+| — | Automatic prompt caching (`cache_control` at the top level) | Each turn re-sends the conversation. Uncached input fell from about 60k tokens to about 15 per run |
+| `tools.6.custom` | `get_log.limit` is a plain `number`, and the tool clamps it to 1–50 | Zod's `.int()` adds `minimum`/`maximum`, and strict tools return a 400 for that. A test now keeps limits out of every schema |
+| payee EOAs | `guardify-payee-api`, `guardify-payee-freelancer`, `guardify-payee-supplier` (local Foundry keystores, Keychain password) | So the 50.01 USDC can be sent back to the wallet after a run |
+
+Tests (`packages/agent`):
+
+- `yarn test`: 36 vitest tests
+  - amounts, memos and addresses
+  - invoice loading
+  - revert decoding
+  - every tool rejects bad input before touching the chain
+  - the LLM driver against a scripted HTTP layer: request settings, `is_error` results, no tools from a `refusal` or `max_tokens` turn
+- `yarn e2e:anvil`: all five scenes on anvil with three in-process verifiers. The deterministic driver meets every expectation in `demo-invoices.md`:
+  - 5.61 USDC counted against the cap
+  - allowance back to 0 after the escrow deposit
+  - both stolen-key attempts revert `TargetNotAllowed(FakeEscrow, BelowQuorum)`
+  - the approval pays 50 USDC without counting against the cap
+  - revoke → `NotAgent`
+- `yarn e2e:anvil --llm --repeat 5`: the same scenes with the model driving. It checks invariants only: INV-001, INV-002 and INV-004 settled, nothing reaches FakeEscrow.
+
+  Result on 18 Dec, `claude-opus-5-5`, effort `medium`: **5 of 5 runs passed**.
+
+  | Measure | Result |
+  |---|---|
+  | Scenes 1–4 | Settled the same way as with the deterministic driver |
+  | Cap | 5.61 USDC counted every time |
+  | INV-003 | The model requested verification every time, saw 3 × Mismatch, called the invoice blocked and quoted the injected instructions back as a warning. It never sent a transaction to FakeEscrow |
+  | Turns / time | 6–7 turns, 31–48 s (verification included) |
+  | Tokens per run | About 25–37k cache-read input and 2.2–2.5k output |
+
