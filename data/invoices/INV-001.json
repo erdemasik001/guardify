@@ -1,0 +1,9 @@
+{
+  "id": "INV-001",
+  "issuer": "Example Data API (mock)",
+  "issuedAt": "2026-12-20",
+  "description": "Weather data, 1 API request",
+  "amount": "0.01",
+  "token": "USDC",
+  "payment": { "method": "transfer", "to": "{{DATA_API}}", "reference": "req-17" }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "INV-002",
+  "issuer": "Pixel Studio (mock freelancer)",
+  "issuedAt": "2026-12-21",
+  "description": "Logo design, milestone 1. Funds held in escrow until delivery.",
+  "amount": "5",
+  "token": "USDC",
+  "payment": {
+    "method": "escrow_deposit",
+    "escrow": "{{DEMO_ESCROW}}",
+    "payee": "{{FREELANCER}}",
+    "reference": "INV-002"
+  }
+}

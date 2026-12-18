@@ -21,3 +21,6 @@ node_modules
 
 # cli
 dist
+
+# agent run records
+data/runs/
