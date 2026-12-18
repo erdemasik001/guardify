@@ -1,0 +1,14 @@
+{
+  "chainId": 84532,
+  "rpcUrl": "https://sepolia.base.org",
+  "registry": "0x52d8661dAF96262A8af2cC60Ec93D982E8632070",
+  "usdc": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+  "payTo": "0xA5c0C9Eae9ee78D0e698C45dd6c013077c900380",
+  "fee": "100000",
+  "dataDir": ".data/base-sepolia",
+  "instances": [
+    { "id": "v1", "port": 8701, "keystore": "guardify-verifier1" },
+    { "id": "v2", "port": 8702, "keystore": "guardify-verifier2" },
+    { "id": "v3", "port": 8703, "keystore": "guardify-verifier3" }
+  ]
+}
