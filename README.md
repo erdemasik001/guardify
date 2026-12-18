@@ -18,6 +18,18 @@ Three on-chain guards on the agent's wallet:
 
 Design: [`docs/architecture.md`](docs/architecture.md). Evidence of what runs on-chain: [`docs/evidence.md`](docs/evidence.md).
 
+## Contracts
+
+| Contract | Role |
+|---|---|
+| `VerificationRegistry` | Permissionless attestations keyed by runtime code hash. Matches are sticky, mismatches are events only, `Flagged` is a veto (rules R1–R4) |
+| `AgentWallet` | The agent's wallet. Enforces the cap, the approval threshold and the verified-code firewall on every payment and call (rules W1–W9) |
+| `DemoEscrow` / `FakeEscrow` | Demo targets: an honest milestone escrow, and a lookalike with a hidden drain |
+
+**Cap guarantee.** Spend is counted in 24 one-hour buckets. Automatically executed spend inside any 23-hour interval never exceeds the cap; a spend stops counting at the start of the 24th clock hour after the hour it was made in.
+
+**Tests.** `forge test` runs 95 unit, fuzz and invariant tests (I1–I4). Coverage, Slither results and gas numbers are in [`docs/security.md`](docs/security.md) and [`docs/test-matrix.md`](docs/test-matrix.md) §12.
+
 ## Repository layout
 
 | Path | What |

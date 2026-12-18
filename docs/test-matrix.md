@@ -173,3 +173,21 @@ All five are now in `architecture.md`:
 3. Expired pending items count toward the 20 until the owner rejects them (W8) → W8.9.
 4. `executeWithToken` records the full authorised `amount` (W6) → W6.3.
 5. EIP-7702 EOAs as payees: a known limit (architecture §10 item 7, T12) → T12 test.
+
+## 12. As implemented (2026-12-18, Phase 1)
+
+The tests follow this matrix. These are the differences, settled when the code was written:
+
+| Matrix said | Code does | Why |
+|---|---|---|
+| W3.1: unconfigured token → `CapExceeded` | `TokenNotConfigured(token)` | Same default deny, but the reason is explicit for the dashboard |
+| W5.2 / W5.3: `InvalidTarget` | `ForbiddenTarget(target)` | Naming only |
+| W8.5 / W8.9: `PendingLimit` | `PendingLimitReached()` | Naming only |
+| `CapExceeded(token, spent, cap)` | `CapExceeded(token, spent, amount, cap)` | The attempted amount helps the dashboard explain the revert |
+| T11: CREATE2 + SELFDESTRUCT in a later tx | `test_T11_codeSwapAtVerifiedAddressIsDenied` (`vm.etch` swaps the code at a verified address → `BelowQuorum`) | A Foundry test is one transaction, so a contract created and self-destructed in it really is removed (EIP-6780 same-tx rule). The property that matters is that the firewall is keyed by code hash, not address, and the code-swap test checks exactly that |
+| Mocks `GreedyTarget`, `FeeOnTransferToken` | `Puller` (pulls any amount, so it covers both "greedy" and "pulls less"); no fee-on-transfer token | No policy token in the demo charges fees |
+| Invariants: `runs = 256, depth = 50` | Foundry default `depth = 500` | Runs in ≈ 20 s, so the deeper setting is kept |
+| — | `DemoEscrow.t.sol` | Honest escrow paths, `runId` changes the code hash, `FakeEscrow.sweep` drains deposits |
+
+Gas (from `vm.snapshotGasLastCall`, `packages/foundry/snapshots/`): `isAllowed` 24,171 / 47,631 / 129,750 gas with 1 / 3 / 10 verifiers · `pay` auto 55,905 · `pay` queued 180,254 · `executeWithToken` (escrow deposit) 304,577 · `approve` 82,658.
+
