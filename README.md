@@ -35,7 +35,7 @@ Design: [`docs/architecture.md`](docs/architecture.md). Evidence of what runs on
 | Path | What |
 |---|---|
 | `packages/foundry` | Solidity contracts, Foundry tests and deploy scripts |
-| `packages/nextjs` | Dashboard (Scaffold-ETH 2 frontend) |
+| `packages/nextjs` | Owner dashboard (Scaffold-ETH 2): agent status, daily cap, pending approvals, activity with blocked attempts, verifier verdicts |
 | `packages/verifier` | Verifier service (lib-sourcify, 402-style paid verification, on-chain attestations) |
 | `packages/agent` | The payment agent: Claude with seven wallet tools, plus a deterministic fallback driver |
 | `data/` | Demo addresses, invoices and the source bundles contracts advertise |
@@ -51,6 +51,14 @@ yarn start          # dashboard on http://localhost:3000
 ```
 
 Base Sepolia: `yarn deploy --network baseSepolia --keystore <foundry-keystore-name>`.
+
+### Dashboard
+
+`yarn start` serves the dashboard for the Base Sepolia deployment in `data/addresses.json`. The owner connects their wallet to approve, reject, revoke, restore or pause.
+
+- Blocked attempts are reverted transactions, so they leave no log (architecture D7). `GET /api/activity` finds them through the explorer API and replays each one at the block before it to decode the custom error. It tries Etherscan v2 first (`ETHERSCAN_API_KEY` in `packages/nextjs/.env.local`, server-side only), then Blockscout, which needs no key.
+- `yarn workspace @se-2/nextjs test` runs the unit tests against logs recorded from the Phase 3 live run.
+- **Testing the owner buttons without the owner key:** start `anvil --fork-url https://sepolia.base.org --chain-id 31337`, then run the dashboard with `NEXT_PUBLIC_GUARDIFY_FORK=true`. On the fork only, impersonate the owner and `transferOwnership` to the burner wallet the page shows.
 
 ## Prior work and disclosure
 

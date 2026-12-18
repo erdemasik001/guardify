@@ -14,7 +14,8 @@ import { IERC20 } from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 ///         3. optionally sets the daily cap (CAP_USDC, in base units) for rehearsal days; put it back to 20e6 before
 ///            the recording and the pitch.
 ///         Afterwards run the verifier package's export-sources script to refresh data/sources/index.json.
-///         Reads and updates `data/addresses.json` at the repository root. Run as the owner.
+///         Reads and updates `data/addresses.json` at the repository root (escrows and `resetBlock`, where the
+///         dashboard's default view starts). Run as the owner.
 contract ResetDemo is Script {
     string internal constant ADDRESSES = "../../data/addresses.json";
     uint64 internal constant AGENT_EXPIRY = 1_799_107_200; // 2027-01-05 00:00:00 UTC
@@ -40,6 +41,8 @@ contract ResetDemo is Script {
 
         vm.writeJson(vm.toString(address(escrow)), ADDRESSES, ".demoEscrow");
         vm.writeJson(vm.toString(address(fake)), ADDRESSES, ".fakeEscrow");
+        // the dashboard shows activity from this block on by default
+        vm.writeJson(vm.toString(block.number), ADDRESSES, ".resetBlock");
         console.log("DemoEscrow", address(escrow), "runId", runId);
         console.log("FakeEscrow", address(fake));
     }

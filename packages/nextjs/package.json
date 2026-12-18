@@ -7,13 +7,14 @@
     "check-types": "tsc --noEmit --incremental",
     "dev": "next dev",
     "format": "prettier --write . '!(node_modules|.next)/**/*'",
-    "ipfs": "NEXT_PUBLIC_IPFS_BUILD=true yarn build && yarn bgipfs upload config init -u https://upload.bgipfs.com && CID=$(yarn bgipfs upload out | grep -o 'CID: [^ ]*' | cut -d' ' -f2) && [ ! -z \"$CID\" ] && echo '🚀 Upload complete! Your site is now available at: https://community.bgipfs.com/ipfs/'$CID || { echo '❌ Upload failed'; exit 1; }",
+    "ipfs": "NEXT_PUBLIC_IPFS_BUILD=true yarn build && yarn bgipfs upload config init -u https://upload.bgipfs.com && CID=$(yarn bgipfs upload out | grep -o 'CID: [^ ]*' | cut -d' ' -f2) && [ ! -z \"$CID\" ] && echo '\ud83d\ude80 Upload complete! Your site is now available at: https://community.bgipfs.com/ipfs/'$CID || { echo '\u274c Upload failed'; exit 1; }",
     "lint": "yarn eslint .",
     "serve": "next start",
     "start": "next dev",
     "vercel": "vercel --build-env YARN_ENABLE_IMMUTABLE_INSTALLS=false --build-env ENABLE_EXPERIMENTAL_COREPACK=1 --build-env VERCEL_TELEMETRY_DISABLED=1",
     "vercel:login": "vercel login",
-    "vercel:yolo": "vercel --build-env YARN_ENABLE_IMMUTABLE_INSTALLS=false --build-env ENABLE_EXPERIMENTAL_COREPACK=1 --build-env NEXT_PUBLIC_IGNORE_BUILD_ERROR=true --build-env VERCEL_TELEMETRY_DISABLED=1"
+    "vercel:yolo": "vercel --build-env YARN_ENABLE_IMMUTABLE_INSTALLS=false --build-env ENABLE_EXPERIMENTAL_COREPACK=1 --build-env NEXT_PUBLIC_IGNORE_BUILD_ERROR=true --build-env VERCEL_TELEMETRY_DISABLED=1",
+    "test": "vitest run"
   },
   "dependencies": {
     "@heroicons/react": "~2.2.0",
@@ -33,6 +34,7 @@
     "react": "~19.3.0",
     "react-dom": "~19.3.0",
     "react-hot-toast": "~2.6.1",
+    "server-only": "^0.0.1",
     "usehooks-ts": "~3.1.1",
     "viem": "2.57.3",
     "wagmi": "2.19.5",
@@ -54,7 +56,9 @@
     "tailwindcss": "4.3.3",
     "type-fest": "~5.10.0",
     "typescript": "~6.0.3",
-    "vercel": "~62.2.0"
+    "vercel": "~62.2.0",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   },
   "packageManager": "yarn@4.18.1"
 }
