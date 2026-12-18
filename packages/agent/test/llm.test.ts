@@ -60,6 +60,7 @@ describe("LLM driver (agent-spec §2)", () => {
     expect(r).toMatchObject({ stopReason: "end_turn", turns: 2, finalText: "| invoice | outcome |" });
     const body = requests[0].body;
     expect(body).toMatchObject({ model: "claude-opus-5-5", max_tokens: 16000, output_config: { effort: "medium" }, fallbacks: "default" });
+    expect(body.cache_control).toEqual({ type: "ephemeral" });
     expect(body.thinking).toBeUndefined();
     expect(body.tool_choice).toBeUndefined();
     expect(requests[0].headers.get("anthropic-beta")).toContain("server-side-fallback-2026-07-01");
@@ -70,6 +71,8 @@ describe("LLM driver (agent-spec §2)", () => {
       expect(t.strict).toBe(true);
       expect(t.input_schema.additionalProperties).toBe(false);
       expect(t.input_schema.required.sort()).toEqual(Object.keys(t.input_schema.properties).sort());
+      // strict tools reject numeric and string limits (a 400 seen on 18 Dec): keep them out of every schema
+      expect(JSON.stringify(t.input_schema)).not.toMatch(/"(minimum|maximum|exclusiveMinimum|exclusiveMaximum|minLength|maxLength|pattern)"/);
     }
     // the tool result went back to the model
     const result = requests[1].body.messages.at(-1).content[0];

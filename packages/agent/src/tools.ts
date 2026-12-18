@@ -35,6 +35,8 @@ export interface ToolContext {
   sent: LogEntry[];
   /** outcome per invoice in this run */
   outcomes: Map<string, "executed" | "queued" | "reverted">;
+  /** verdicts returned by request_verification in this run, by lower-case address */
+  verdicts?: Map<string, { verifier: string; verdict?: string }[]>;
 }
 
 /** A tool failure the model should see as `is_error` (never a thrown crash). */
@@ -118,14 +120,17 @@ export function makeTools(ctx: ToolContext) {
     async get_policy(_input: { token: "USDC" }) {
       const read = <T>(functionName: string, args: unknown[] = []) =>
         chain.pub.readContract({ address: a.wallet, abi: walletAbi, functionName: functionName as never, args: args as never }) as Promise<T>;
-      const [policy, spent, verifiers, quorum, expiry, paused] = await Promise.all([
+      const [policy, spent, verifiers, quorum, expiry, paused, agent, block] = await Promise.all([
         read<[boolean, bigint, bigint]>("tokenPolicy", [a.usdc]),
         read<bigint>("spentInWindow", [a.usdc]),
         read<Hex[]>("verifiers"),
         read<number>("quorum"),
         read<bigint>("agentExpiry"),
         read<boolean>("paused"),
+        read<Hex>("agent"),
+        chain.pub.getBlock(),
       ]);
+      const now = Number(block.timestamp);
       const out = {
         token: USDC,
         dailyCap: formatUsdc(policy[1]),
@@ -134,6 +139,8 @@ export function makeTools(ctx: ToolContext) {
         verifiers,
         quorum,
         agentExpiry: new Date(Number(expiry) * 1000).toISOString(),
+        chainTime: new Date(now * 1000).toISOString(),
+        agentActive: agent.toLowerCase() === chain.account.address.toLowerCase() && Number(expiry) > now,
         paused,
       };
       report.step("read", "get_policy", `spent ${out.spentInWindow} / ${out.dailyCap} · threshold ${out.approvalThreshold}`);
@@ -167,7 +174,18 @@ export function makeTools(ctx: ToolContext) {
         : [];
       const matches = records.filter(r => r.verdict === "FullMatch" || r.verdict === "PartialMatch").length;
       report.step("read", "check_contract", `${input.address.slice(0, 10)}…  ${REASONS[reason]} (${matches}/${verifiers.length})`);
-      return { address, hasCode, codeHash, allowed: ok, reason: REASONS[reason], matches, records };
+      const verifiedThisRun = ctx.verdicts?.get(address.toLowerCase()) ?? null;
+      return {
+        address,
+        hasCode,
+        codeHash,
+        allowed: ok,
+        reason: REASONS[reason],
+        matches,
+        records,
+        verificationThisRun: verifiedThisRun,
+        note: "records lists stored matches only. A Mismatch is published as an event and never stored, so a contract that failed verification still shows no records and stays BelowQuorum.",
+      };
     },
 
     async request_verification(input: { address: string }) {
@@ -185,6 +203,8 @@ export function makeTools(ctx: ToolContext) {
           report.step(r.status === "success" ? "fee" : "fail", "verification fee", `${formatUsdc(amount)} USDC → ${new URL(url).port}${entry.reason ? "  " + entry.reason : ""}`, r.tx);
         },
       });
+      ctx.verdicts ??= new Map();
+      ctx.verdicts.set(address.toLowerCase(), results.map(r => ({ verifier: r.verifier, verdict: r.verdict })));
       const total = results.reduce((s, r) => s + BigInt(r.feePaid), 0n);
       const verdicts = results.map(r => r.verdict ?? "error");
       report.step("fee", "request_verification", `${formatUsdc(total)} USDC fees → ${verdicts.join(", ")}`);

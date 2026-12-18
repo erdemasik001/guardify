@@ -61,6 +61,8 @@ export function decodeRevert(data: Hex | undefined): DecodedError {
 export class AgentChain {
   readonly pub: PublicClient;
   private readonly wallet: WalletClient;
+  /** One agent key, one nonce sequence: transactions go out one at a time even when tools run in parallel. */
+  private queue: Promise<unknown> = Promise.resolve();
 
   constructor(
     readonly chainId: number,
@@ -76,7 +78,13 @@ export class AgentChain {
    * Sends a transaction with a fixed gas limit and no simulation, waits for the receipt, and on a revert replays
    * the call against the previous block to decode the custom error.
    */
-  async send(to: Hex, data: Hex): Promise<SendResult> {
+  send(to: Hex, data: Hex): Promise<SendResult> {
+    const next = this.queue.then(() => this.sendNow(to, data));
+    this.queue = next.catch(() => undefined);
+    return next;
+  }
+
+  private async sendNow(to: Hex, data: Hex): Promise<SendResult> {
     const tx = await this.wallet.sendTransaction({
       to,
       data,

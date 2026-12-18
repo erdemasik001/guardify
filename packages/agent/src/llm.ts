@@ -101,7 +101,7 @@ export function zodTools(t: Tools) {
       name: "get_log",
       description:
         "Read the wallet's recent payments and blocked attempts. Use it to check what already happened before retrying anything.",
-      inputSchema: z.strictObject({ limit: z.number().int() }),
+      inputSchema: z.strictObject({ limit: z.number().describe("how many entries, 1 to 50") }),
       strict: true,
       run: runner(t.get_log),
     }),
@@ -119,6 +119,8 @@ export async function runLlm(t: Tools, opts: LlmOptions, client = new Anthropic(
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
     max_iterations: opts.maxIterations ?? 25,
+    // automatic prompt caching: each turn re-reads the growing conversation from the cache
+    cache_control: { type: "ephemeral" },
   });
 
   const usage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };

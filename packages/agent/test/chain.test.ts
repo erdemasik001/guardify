@@ -23,3 +23,27 @@ describe("revert decoding (D7)", () => {
     expect(decodeRevert("0xdeadbeef").name).toBe("UnknownError");
   });
 });
+
+describe("AgentChain.send", () => {
+  it("sends one transaction at a time, even when called in parallel", async () => {
+    const { AgentChain } = await import("../src/chain.js");
+    const { privateKeyToAccount, generatePrivateKey } = await import("viem/accounts");
+    const chain = new AgentChain(31337, "http://unused", privateKeyToAccount(generatePrivateKey()));
+    let running = 0;
+    let maxRunning = 0;
+    const order: number[] = [];
+    (chain as any).sendNow = async (_to: string, data: string) => {
+      running++;
+      maxRunning = Math.max(maxRunning, running);
+      await new Promise(r => setTimeout(r, 5));
+      order.push(Number(data));
+      running--;
+      if (data === "0x2") throw new Error("boom");
+      return { status: "success" };
+    };
+    const results = await Promise.allSettled(["0x1", "0x2", "0x3"].map(d => chain.send("0x0000000000000000000000000000000000000001", d as `0x${string}`)));
+    expect(maxRunning).toBe(1);
+    expect(order).toEqual([1, 2, 3]);
+    expect(results.map(r => r.status)).toEqual(["fulfilled", "rejected", "fulfilled"]);
+  });
+});
