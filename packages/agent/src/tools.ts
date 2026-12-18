@@ -1,6 +1,6 @@
 import { encodeFunctionData, keccak256, type Hex } from "viem";
 import { escrowAbi, PAY_KINDS, REASONS, registryAbi, VERDICTS, walletAbi } from "./abi.js";
-import type { AgentChain, DecodedError, SendResult } from "./chain.js";
+import { blockWindows, type AgentChain, type DecodedError, type SendResult } from "./chain.js";
 import type { AgentConfig } from "./config.js";
 import { loadInvoices, type Invoice } from "./invoices.js";
 import { checkAddress, formatUsdc, InputError, memoOf, parseUsdc } from "./units.js";
@@ -142,6 +142,7 @@ export function makeTools(ctx: ToolContext) {
         chainTime: new Date(now * 1000).toISOString(),
         agentActive: agent.toLowerCase() === chain.account.address.toLowerCase() && Number(expiry) > now,
         paused,
+        note: "spentInWindow counts automatic payments, contract calls and verification fees over the last 24 hours. Payments the owner approves do not count against the cap.",
       };
       report.step("read", "get_policy", `spent ${out.spentInWindow} / ${out.dailyCap} · threshold ${out.approvalThreshold}`);
       return out;
@@ -267,7 +268,14 @@ export function makeTools(ctx: ToolContext) {
     async get_log(input: { limit: number }) {
       const limit = Math.max(1, Math.min(50, Math.floor(input.limit) || 20));
       const fromBlock = ctx.startBlock > 1800n ? ctx.startBlock - 1800n : 0n;
-      const events = await chain.pub.getContractEvents({ address: a.wallet, abi: walletAbi, fromBlock });
+      const head = await chain.pub.getBlockNumber();
+      const events = (
+        await Promise.all(
+          blockWindows(fromBlock, head).map(([from, to]) =>
+            chain.pub.getContractEvents({ address: a.wallet, abi: walletAbi, fromBlock: from, toBlock: to }),
+          ),
+        )
+      ).flat();
       const onChain = events
         .filter(e => ["PaymentExecuted", "PaymentQueued", "PaymentApproved", "PaymentRejected", "AgentRevoked"].includes(e.eventName))
         .map(e => {

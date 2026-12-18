@@ -165,6 +165,7 @@ The model's own text between tool calls (and the final table) is printed dimmed 
 | — | `get_policy` also returns `chainTime` and `agentActive`; `check_contract` also returns this run's verdicts and a note that a Mismatch is never stored | In the first LLM run the model guessed today's date (and called the agent expired), and it was puzzled that the failed verification left no records |
 | — | Automatic prompt caching (`cache_control` at the top level) | Each turn re-sends the conversation. Uncached input fell from about 60k tokens to about 15 per run |
 | `tools.6.custom` | `get_log.limit` is a plain `number`, and the tool clamps it to 1–50 | Zod's `.int()` adds `minimum`/`maximum`, and strict tools return a 400 for that. A test now keeps limits out of every schema |
+| — | `get_log` reads events in 200-block windows | The public Base Sepolia RPC limits `eth_getLogs` to 200 blocks. Anvil has no limit, so only the live run found this |
 | payee EOAs | `guardify-payee-api`, `guardify-payee-freelancer`, `guardify-payee-supplier` (local Foundry keystores, Keychain password) | So the 50.01 USDC can be sent back to the wallet after a run |
 
 Tests (`packages/agent`):

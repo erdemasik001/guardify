@@ -47,3 +47,14 @@ describe("AgentChain.send", () => {
     expect(results.map(r => r.status)).toEqual(["fulfilled", "rejected", "fulfilled"]);
   });
 });
+
+describe("getLogs windows", () => {
+  it("splits a range into inclusive windows of at most 200 blocks", async () => {
+    const { blockWindows } = await import("../src/chain.js");
+    expect(blockWindows(1000n, 1399n)).toEqual([[1000n, 1199n], [1200n, 1399n]]);
+    expect(blockWindows(1000n, 1400n)).toEqual([[1000n, 1199n], [1200n, 1399n], [1400n, 1400n]]);
+    expect(blockWindows(5n, 5n)).toEqual([[5n, 5n]]);
+    expect(blockWindows(10n, 9n)).toEqual([]);
+    for (const [f, t] of blockWindows(0n, 1800n)) expect(t - f).toBeLessThan(200n);
+  });
+});
