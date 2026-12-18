@@ -9,7 +9,8 @@
     "typecheck": "tsc -p .",
     "spike": "tsx spike/sourcify-spike.ts",
     "export-sources": "tsx scripts/export-sources.ts",
-    "e2e:anvil": "tsx scripts/e2e-anvil.ts"
+    "e2e:anvil": "tsx scripts/e2e-anvil.ts",
+    "live-run": "tsx scripts/live-run.ts"
   },
   "dependencies": {
     "@ethereum-sourcify/compilers": "1.4.2",
