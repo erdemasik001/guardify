@@ -1,0 +1,7 @@
+# gitleaks config: default rules plus one allowlist.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Public EVM addresses (20 bytes) are not secrets; private keys are 32 bytes and still flagged"
+regexes = ['''^0x[0-9a-fA-F]{40}$''']

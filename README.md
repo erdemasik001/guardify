@@ -1,83 +1,67 @@
-# 🏗 Scaffold-ETH 2
+# Guardify
 
-<h4 align="center">
-  <a href="https://docs.scaffoldeth.io">Documentation</a> |
-  <a href="https://scaffoldeth.io">Website</a>
-</h4>
+> Limits control how much. Guardify also controls where.
 
-🧪 An open-source, up-to-date toolkit for building decentralized applications (dapps) on the Ethereum blockchain. It's designed to make it easier for developers to create and deploy smart contracts and build user interfaces that interact with those contracts.
+A smart wallet for AI agents that limits how much they spend, and also where: unverified contracts are refused on-chain.
 
-> [!NOTE]
-> 🤖 Scaffold-ETH 2 is AI-ready! It has everything agents need to build on Ethereum. Check `.agents/`, `.claude/`, `.opencode` or `.cursor/` for more info.
+Built for ChainShift 2026 (Hack4Hack), problem statement PS-02 "AI agents with onchain wallets", on Base Sepolia.
 
-⚙️ Built using NextJS, RainbowKit, Foundry, Wagmi, Viem, and Typescript.
+**Status:** in development (18–26 Dec 2026). This README grows with the build.
 
-- ✅ **Contract Hot Reload**: Your frontend auto-adapts to your smart contract as you edit it.
-- 🪝 **[Custom hooks](https://docs.scaffoldeth.io/hooks/)**: Collection of React hooks wrapper around [wagmi](https://wagmi.sh/) to simplify interactions with smart contracts with typescript autocompletion.
-- 🧱 [**Components**](https://docs.scaffoldeth.io/components/): Collection of common web3 components to quickly build your frontend.
-- 🔥 **Burner Wallet & Local Faucet**: Quickly test your application with a burner wallet and local faucet.
-- 🔐 **Integration with Wallet Providers**: Connect to different wallet providers and interact with the Ethereum network.
+## How it works (planned)
 
-![Debug Contracts tab](https://github.com/scaffold-eth/scaffold-eth-2/assets/55535804/b237af0c-5027-4849-a5c1-2e31495cccb1)
+Three on-chain guards on the agent's wallet:
 
-## Requirements
+1. **Daily cap**: a rolling 24-hour spending limit.
+2. **Human approval**: payments above a threshold wait for the owner.
+3. **Verified-code firewall**: the wallet only calls contracts whose code hash k-of-n independent verifiers matched to published source.
 
-Before you begin, you need to install the following tools:
+Design: [`docs/architecture.md`](docs/architecture.md). Evidence of what runs on-chain: [`docs/evidence.md`](docs/evidence.md).
 
-- [Node (>= v22.13.0)](https://nodejs.org/en/download/)
-- Yarn ([v1](https://classic.yarnpkg.com/en/docs/install/) or [v2+](https://yarnpkg.com/getting-started/install))
-- [Git](https://git-scm.com/downloads)
+## Repository layout
 
-## Quickstart
+| Path | What |
+|---|---|
+| `packages/foundry` | Solidity contracts, Foundry tests and deploy scripts |
+| `packages/nextjs` | Dashboard (Scaffold-ETH 2 frontend) |
+| `packages/verifier` | Verifier service (lib-sourcify) |
+| `docs/` | Design, API and test documents |
 
-To get started with Scaffold-ETH 2, follow the steps below:
+## Development
 
-1. Install dependencies if it was skipped in CLI:
-
-```
-cd my-dapp-example
+```bash
 yarn install
+yarn chain          # local anvil
+yarn deploy         # deploy to anvil
+yarn start          # dashboard on http://localhost:3000
 ```
 
-2. Run a local network in the first terminal:
+Base Sepolia: `yarn deploy --network baseSepolia --keystore <foundry-keystore-name>`.
 
-```
-yarn chain
-```
+## Prior work and disclosure
 
-This command starts a local Ethereum network using Foundry. The network runs on your local machine and can be used for testing and development. You can customize the network configuration in `packages/foundry/foundry.toml`.
+Guardify was built during the ChainShift 2026 Round 2 window (18–26 Dec 2026). No product code was written before 18 Dec 07:30 TR; the commit history starts that day.
 
-3. On a second terminal, deploy the test contract:
+Before the build window, during Round 1, we prepared design material only: the idea deck and `docs/architecture.md` (first written 2–6 Dec 2026, then updated in this repo), plus the verifier API, agent spec, demo script and test scenarios in `docs/`.
 
-```
-yarn deploy
-```
+The repo starts from the Scaffold-ETH 2 template (`create-eth` 2.1.0; the first commit is the unmodified template). Ideas, but no code, come from our earlier projects (Arkify, Sorofy).
 
-This command deploys a test smart contract to the local network. The contract is located in `packages/foundry/contracts` and can be modified to suit your needs. The `yarn deploy` command uses the deploy script located in `packages/foundry/script` to deploy the contract to the network. You can also customize the deploy script.
+## Libraries and templates
 
-4. On a third terminal, start your NextJS app:
+- [Scaffold-ETH 2](https://github.com/scaffold-eth/scaffold-eth-2) (`create-eth` 2.1.0, Foundry flavor)
+- [OpenZeppelin Contracts](https://github.com/OpenZeppelin/openzeppelin-contracts), [forge-std](https://github.com/foundry-rs/forge-std), [solidity-bytes-utils](https://github.com/GNSPS/solidity-bytes-utils)
+- [viem](https://viem.sh)
+- [`@ethereum-sourcify/lib-sourcify`](https://www.npmjs.com/package/@ethereum-sourcify/lib-sourcify) and `@ethereum-sourcify/compilers`
+- [Anthropic TypeScript SDK](https://github.com/anthropics/anthropic-sdk-typescript) (agent, planned)
 
-```
-yarn start
-```
+## AI assistance
 
-Visit your app on: `http://localhost:3000`. You can interact with your smart contract using the `Debug Contracts` page. You can tweak the app config in `packages/nextjs/scaffold.config.ts`.
+Built with Claude Code. The team reviews and approves every phase plan and every change before it is merged.
 
-Run smart contract test with `yarn foundry:test`
+## Team
 
-- Edit your smart contracts in `packages/foundry/contracts`
-- Edit your frontend homepage at `packages/nextjs/app/page.tsx`. For guidance on [routing](https://nextjs.org/docs/app/building-your-application/routing/defining-routes) and configuring [pages/layouts](https://nextjs.org/docs/app/building-your-application/routing/pages-and-layouts) checkout the Next.js documentation.
-- Edit your deployment scripts in `packages/foundry/script`
+Erdem Aşık (contracts, agent, verifier service, live pitch) · Efeberk Zorlukol (dashboard, deck, video).
 
+## License
 
-## Documentation
-
-Visit our [docs](https://docs.scaffoldeth.io) to learn how to start building with Scaffold-ETH 2.
-
-To know more about its features, check out our [website](https://scaffoldeth.io).
-
-## Contributing to Scaffold-ETH 2
-
-We welcome contributions to Scaffold-ETH 2!
-
-Please see [CONTRIBUTING.MD](https://github.com/scaffold-eth/scaffold-eth-2/blob/main/CONTRIBUTING.md) for more information and guidelines for contributing to Scaffold-ETH 2.
+MIT, see [`LICENCE`](LICENCE).
