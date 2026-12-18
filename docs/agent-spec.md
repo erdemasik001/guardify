@@ -1,6 +1,6 @@
 # Guardify — Agent tools and system prompt (F4)
 
-> Written 2026-12-09 as a spec, not code. Built on 22 Dec in `services/agent/` (Phase 3).
+> Written 2026-12-09 as a spec, not code. Built in Phase 3 (planned for 22 Dec), in a `packages/` workspace next to `packages/verifier`.
 > API facts come from the bundled Claude API skill (TypeScript SDK guide and tool-use docs), checked 2026-12-09. Re-check them on 22 Dec against the installed `@anthropic-ai/sdk` version.
 > Related: `architecture.md` §4.5, `demo-invoices.md` (inputs), `verifier-api.md` (verification), `demo-script.md` (what the audience sees).
 

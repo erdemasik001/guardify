@@ -1,6 +1,6 @@
 # Guardify — Verifier service HTTP API (F3)
 
-> Written 2026-12-09 as a spec, not code. Built on 21 Dec in `services/verifier/` (Phase 2).
+> Written 2026-12-09 as a spec. Built on 18 Dec in `packages/verifier/` (Phase 2); differences are listed in §9.
 > Based on `architecture.md` §4.1 (registry rules R1–R4) and §4.4 (verifier service), and the lib-sourcify spike (D1, `architecture.md` §8).
 > This is a **402-style** API: payment-required responses with a single-use request id used as the memo. Full x402 (EIP-3009 signatures) is stretch work.
 
@@ -9,20 +9,20 @@
 - Three instances, one key each, all on Erdem's machine (ports 8701, 8702, 8703; decided 2026-12-09, no tunnel needed). Each is configured independently, with its own keystore, cache directory and port.
 - Each instance **recompiles locally** and never asks another verifier or sourcify.dev for a result.
 - The signing key is loaded at startup from the instance's encrypted Foundry keystore (`guardify-verifierN`), with the password from Keychain or a prompt. It is never logged or returned by any endpoint.
-- Config (`services/verifier/.env`, gitignored):
+- Config: `packages/verifier/config/base-sepolia.json` (public values only, committed). One process starts all three instances (`yarn workspace @guardify/verifier start`); `RPC_URL` and `VERIFIERS=v1,v2` can override from the environment.
 
-| Var | Example | Notes |
+| Field | Value | Notes |
 |---|---|---|
-| `VERIFIER_ID` | `v1` | shown in `/health` and in result URIs |
-| `PORT` | `8701` | |
-| `RPC_URL` | `https://sepolia.base.org` | lib-sourcify chain config uses `rpcs: [{ rpc }]` |
-| `CHAIN_ID` | `84532` | requests for other chains are rejected |
-| `REGISTRY` | `0x…` | `VerificationRegistry` address |
-| `USDC` | `0x036CbD53842c5426634e7929541eC2318f3dCF7e` | fee token |
-| `PAY_TO` | `0x…` | fee receiver: a team EOA, not the signing key |
-| `FEE` | `100000` | 0.10 USDC in base units (6 decimals); below the 10 USDC approval threshold |
-| `KEYSTORE` | `guardify-verifier1` | name under `~/.foundry/keystores` |
-| `PUBLIC_URL` | `http://localhost:8701` | used to build the `uri` written on-chain |
+| `chainId` | `84532` | requests for other chains are rejected |
+| `rpcUrl` | `https://sepolia.base.org` | lib-sourcify chain config uses `rpcs: [{ rpc }]` |
+| `registry` | `VerificationRegistry` address | |
+| `usdc` | `0x036CbD53842c5426634e7929541eC2318f3dCF7e` | fee token |
+| `payTo` | the owner EOA | fee receiver, not a signing key. Decided 2026-12-18: all three instances pay to the owner, so testnet fees flow back to whoever refills the wallet |
+| `fee` | `100000` | 0.10 USDC in base units (6 decimals); below the 10 USDC approval threshold |
+| `instances[]` | `{ id, port, keystore }` | `v1`/`v2`/`v3` on 8701–8703 with `guardify-verifier1..3` |
+| `dataDir` | `.data/base-sepolia` | per-instance JSON store (gitignored) |
+
+`publicUrl` (used to build the on-chain `uri`) is `http://localhost:<port>`.
 
 ## 2. Request flow
 
@@ -204,3 +204,26 @@ Every error body is `{ "error": { "code": "…", "message": "…" } }`.
 | fake `PaymentExecuted` without a USDC `Transfer` | `payment_invalid` |
 | same request twice after success | second call is a free cache hit |
 | missing source file | 422 before any 402 |
+
+## 9. As built (2026-12-18)
+
+| Spec said | Built | Why |
+|---|---|---|
+| `services/verifier/`, one `.env` per instance | `packages/verifier/` (Yarn workspace), one JSON config, one process for all three instances | Matches the Scaffold-ETH workspace layout; nothing secret in the config |
+| keystore password from Keychain or a prompt | Keychain item `guardify-keystore`, or a file named by `GUARDIFY_KEYSTORE_PASSWORD_FILE`; keystores decrypted with ethers `Wallet.fromEncryptedJson`, signing with viem | No interactive prompt when three instances start at once |
+| "compiler version is a known solc release" | the version must look like `x.y.z+commit.xxxxxxxx`; an unknown version then fails as `verifier_unavailable` without attesting | Avoids downloading the solc release list on every request |
+| storage unspecified | JSON file per instance, atomic writes | Small volume; survives restarts |
+
+Tests (`packages/verifier`):
+
+- `yarn test` (vitest, 36 tests): payment check branches, opcode sweep, verdict mapping, and the full service lifecycle with a stub chain (402, pay, attest, cache hit, bad input, pending/invalid/reused/expired payment, code changed, comparison unavailable).
+- `yarn e2e:anvil`: spawns anvil, deploys from `forge build` output and runs three instances over HTTP. Results:
+  - missing source file → 422, with no 402 and no fee
+  - `DemoEscrow` → FullMatch × 3, then `isAllowed` = Verified
+  - `FakeEscrow` with `DemoEscrow`'s sources → Mismatch × 3, still BelowQuorum
+  - repeat request → free cache hit
+  - comment edited → PartialMatch
+  - OZ `ERC1967Proxy` → FullMatch with `FLAG_DELEGATECALL` → `isAllowed` = DelegatingCode
+
+  Each verification takes about 1–9 s.
+

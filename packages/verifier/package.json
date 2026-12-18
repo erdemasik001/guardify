@@ -4,15 +4,26 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "spike": "tsx spike/sourcify-spike.ts"
+    "start": "tsx src/main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p .",
+    "spike": "tsx spike/sourcify-spike.ts",
+    "export-sources": "tsx scripts/export-sources.ts",
+    "e2e:anvil": "tsx scripts/e2e-anvil.ts"
   },
   "dependencies": {
     "@ethereum-sourcify/compilers": "1.4.2",
-    "@ethereum-sourcify/lib-sourcify": "3.8.2"
+    "@ethereum-sourcify/lib-sourcify": "3.8.2",
+    "@hono/node-server": "^2.1.11",
+    "ethers": "^6.17.0",
+    "hono": "^5.0.1",
+    "viem": "^2.58.13"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }

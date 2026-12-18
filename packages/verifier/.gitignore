@@ -1,2 +1,4 @@
 spike/.compilers/
 node_modules/
+.compilers/
+.data/
