@@ -417,3 +417,7 @@ scaffold-eth-2 (Next.js), deployed on Vercel. The owner connects their own walle
 | 2026-12-02 | The plan's proxy stretch ("read the EIP-1967 slot") is impossible on-chain: there is no cross-contract `SLOAD` | D4: delegatecall flag + default deny; EIP-1167 clone resolution as stretch |
 | 2026-12-02 | `latest[codeHash][verifier]` + "any Mismatch vetoes" allowed griefing | R2 + R3: matches are sticky, mismatch is an event only, veto is an explicit `Flagged` |
 | 2026-12-02 | `pay` to a contract bypassed the firewall; demo 2 needed an approval that the token blocklist forbade | W2 + W6 (`executeWithToken` with bounded approval) |
+| 2026-12-18 | Forge's auto-detected remappings put absolute local paths into `metadata.json`, so nobody else can reproduce a full (metadata-hash) match | `auto_detect_remappings = false` + explicit `remappings.txt` in `packages/foundry` |
+| 2026-12-18 | OpenZeppelin 5.7 `ERC1967Proxy` reverts `ERC1967ProxyUninitialized` when deployed with empty init data | T5 test deploys its proxies with an initializer call |
+| 2026-12-18 | D2's exact guarantee: a spend leaves the window at the start of the 24th clock hour after its own hour, so two full caps can fall in one 23 h 01 m span across an hour boundary (0:59 and 24:00) | The README states it as "any 23-hour interval ≤ cap"; `testFuzz_D2_5_anyWindowWithinCap` checks that |
+
