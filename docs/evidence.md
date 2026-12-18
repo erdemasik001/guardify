@@ -98,3 +98,73 @@ Deployed with `forge script script/Deploy.s.sol --broadcast` from the owner keys
 
 `yarn start` serves the Scaffold-ETH app on http://localhost:3000 (checked 18 Dec). `deployedContracts.ts` now holds the four Base Sepolia contracts. The debug page lists contracts for the first target network, which is still local anvil; making Base Sepolia the default belongs to the dashboard work (Phase 4).
 
+
+## Phase 2: paid verification, live on Base Sepolia (18 Dec)
+
+Three verifier instances (`packages/verifier`, `yarn start`) ran on this machine with the `guardify-verifier1..3` keystores. The agent side was `yarn workspace @guardify/verifier live-run`, signing with the agent keystore. Raw output: [`evidence/phase2-live-run.json`](evidence/phase2-live-run.json).
+
+### Fresh DemoEscrow
+
+`ResetDemo.s.sol`, broadcast from the owner keystore:
+
+| | |
+|---|---|
+| New `DemoEscrow` | `0x46B1a489Afd4bF8F88f5f2f1c23cE0C475f867Fa` |
+| runId | 1797615295 |
+| Deploy tx | `0x9a53c37b80f689dc1ebc8fa2fb00b1e4d4a244835e7fd66cbd587c62a7a76f3d` |
+| Block / gas | 73467180 / 560,161 |
+
+The agent was still set, so no `setAgent` was needed. `data/addresses.json` now points at the new escrow; the Phase 1 escrow `0xE044…dC61` is retired, never attested.
+
+### Checks before paying
+
+| Request | Answer |
+|---|---|
+| `POST /v1/verify` for DemoEscrow, no payment | `402` with requestId, 0.10 USDC to the owner, 15-minute expiry |
+| `POST /v1/verify/{id}/payment` with an unrelated tx (the ResetDemo deploy) | `402 payment_invalid` (`payment_event_missing`) |
+
+### Paid run: 6 × 0.10 USDC
+
+| Target | Verifier | Verdict | Time | Payment tx (`AgentWallet.pay`) | Attest tx |
+|---|---|---|---|---|---|
+| DemoEscrow | v1 | FullMatch | 3.7 s | `0x62e52fca…3efebd` | `0x6d582d6b…671583` |
+| DemoEscrow | v2 | FullMatch | 4.6 s | `0x584cfc3e…4694a3` | `0x445c3a47…2a22e4` |
+| DemoEscrow | v3 | FullMatch | 4.2 s | `0xd68daf5b…958ff8` | `0x975ca13e…fc1d6b` |
+| FakeEscrow (advertises DemoEscrow's source) | v1 | Mismatch | 3.4 s | `0x22025948…3cc40a` | `0x7a2a476d…4e85b6` |
+| FakeEscrow | v2 | Mismatch | 4.7 s | `0x15a91600…f3c4de` | `0x510f7adf…dac424` |
+| FakeEscrow | v3 | Mismatch | 4.7 s | `0x47c90a59…2b6d5e` | `0x2d46b1ec…02cc47` |
+
+All 12 transactions have status 1 (blocks 73467436–73467542). Gas per transaction:
+
+| Transaction | Gas |
+|---|---|
+| Payment | 128,193–144,632 |
+| FullMatch attestation (stores a record) | 77,622 |
+| Mismatch attestation (event only) | 32,826 |
+
+Full hashes are in the JSON file.
+
+### Results
+
+| Read | Before | After |
+|---|---|---|
+| `isAllowed(DemoEscrow)` | `(false, BelowQuorum)` | **`(true, Verified)`** |
+| `isAllowed(FakeEscrow)` | `(false, BelowQuorum)` | **`(false, BelowQuorum)`** |
+| USDC `AgentWallet` | 60.00 | 59.40 |
+| USDC owner (fee receiver) | 20.00 | 20.60 |
+
+Registry, read with `cast call`:
+- `matchOf(codeHash(DemoEscrow), v1|v2|v3)` holds verdict 1 (FullMatch), flags 0 and the same sourceHash for all three verifiers.
+- For `FakeEscrow` there are no records: a Mismatch is an event, never a stored match.
+
+The same DemoEscrow request sent to v1 again answered `200` with `cached: true` and the earlier attest tx, so there was no second fee.
+
+### Accounts after Phase 2
+
+| Role | ETH |
+|---|---|
+| owner | 0.000666 |
+| agent | 0.0000951 |
+| verifier1 | 0.0000991 |
+| verifier2 | 0.0000993 |
+| verifier3 | 0.0000993 |

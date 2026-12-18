@@ -1,0 +1,104 @@
+{
+  "chainId": 84532,
+  "date": "2026-12-18T17:36:18.314Z",
+  "addresses": {
+    "chainId": 84532,
+    "usdc": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+    "registry": "0x52d8661dAF96262A8af2cC60Ec93D982E8632070",
+    "wallet": "0xCb2af6F45D1884ef430b78C96486F78EA61EddBd",
+    "demoEscrow": "0x46B1a489Afd4bF8F88f5f2f1c23cE0C475f867Fa",
+    "fakeEscrow": "0xA04D16EF3697845815FFbbEe1B0AE850EBe8F4e6",
+    "owner": "0xA5c0C9Eae9ee78D0e698C45dd6c013077c900380",
+    "agent": "0x8B60C18B2193B79655A5f7f1Df459F829c6909DC"
+  },
+  "before": {
+    "walletUsdc": "60000000",
+    "ownerUsdc": "20000000",
+    "DemoEscrow": {
+      "allowed": false,
+      "reason": "BelowQuorum"
+    },
+    "FakeEscrow": {
+      "allowed": false,
+      "reason": "BelowQuorum"
+    }
+  },
+  "runs": {
+    "DemoEscrow": [
+      {
+        "verifier": "http://localhost:8701",
+        "requestId": "0xc265a69142a75523f7e4810a98379ffb4d5dc19fe1e5b11cc5e3ee5df4979b01",
+        "payTx": "0x62e52fca876906590cf97152775c9524069db85ca83a4a5d95ca43dea03efebd",
+        "status": "done",
+        "verdict": "FullMatch",
+        "flags": 0,
+        "attestTx": "0x6d582d6b6e4cf37c48f251788f0e85fe52fed82c6767eb96be01170e0b671583",
+        "seconds": 3.7
+      },
+      {
+        "verifier": "http://localhost:8702",
+        "requestId": "0xcb009ce77df8d09b196f4a31de6b9bd9e263872b78ee566ec94d550a7286c07b",
+        "payTx": "0x584cfc3e9700b8ce079eadb1a84920481fb2cd152b2d985d87f804776e4694a3",
+        "status": "done",
+        "verdict": "FullMatch",
+        "flags": 0,
+        "attestTx": "0x445c3a473d2eb2876e2d5c335a6a239e6194740c49d272dbd9f6aefcc52a22e4",
+        "seconds": 4.6
+      },
+      {
+        "verifier": "http://localhost:8703",
+        "requestId": "0x36a6495c3ac38f407f5480b22e4d2a0c292c0f6a18c415ab42720e0eebb912da",
+        "payTx": "0xd68daf5be645e53956d680ed805befc2cbaff193f61e9aa100beadaa2d958ff8",
+        "status": "done",
+        "verdict": "FullMatch",
+        "flags": 0,
+        "attestTx": "0x975ca13eb5d770a0d813c269f7330bf0ef41525fd6f91c48135587df6dfc1d6b",
+        "seconds": 4.2
+      }
+    ],
+    "FakeEscrow": [
+      {
+        "verifier": "http://localhost:8701",
+        "requestId": "0xc60bf5bd1052a84e41b65cbc9e8b69c6a9fd0cae1374e8956f4c65637a4fffee",
+        "payTx": "0x22025948acdb8fbc7e3c2fba88c23bb37d3bd6e97876d1070cb9d7e8e53cc40a",
+        "status": "done",
+        "verdict": "Mismatch",
+        "flags": 0,
+        "attestTx": "0x7a2a476dceeba698ea82a0da660d5aa0f0175e8ebd326506003ec3289c4e85b6",
+        "seconds": 3.4
+      },
+      {
+        "verifier": "http://localhost:8702",
+        "requestId": "0x32c1949a73b2e2fd6697d7837e79601ef84ec842b9c24e6466e2c4c7f073ee8c",
+        "payTx": "0x15a9160054ab19ab9ced6fc24826121d4f9c0acca7e2fc83e1853943faf3c4de",
+        "status": "done",
+        "verdict": "Mismatch",
+        "flags": 0,
+        "attestTx": "0x510f7adf670c222546868e336350949e3c9943abe447b31add640649e8dac424",
+        "seconds": 4.7
+      },
+      {
+        "verifier": "http://localhost:8703",
+        "requestId": "0xc9f43c309b404ec7b97406262f25fd18d9fa8730f542a9422f954932884d1c3c",
+        "payTx": "0x47c90a596c722725101269ce8a3f3859f4afd265a6a42f1d5731bafd4e2b6d5e",
+        "status": "done",
+        "verdict": "Mismatch",
+        "flags": 0,
+        "attestTx": "0x2d46b1ec7ace6a4e086e088f87d3d6cc763306d6ca873d53ff50dd2e9f02cc47",
+        "seconds": 4.7
+      }
+    ]
+  },
+  "after": {
+    "walletUsdc": "59400000",
+    "ownerUsdc": "20600000",
+    "DemoEscrow": {
+      "allowed": true,
+      "reason": "Verified"
+    },
+    "FakeEscrow": {
+      "allowed": false,
+      "reason": "BelowQuorum"
+    }
+  }
+}
