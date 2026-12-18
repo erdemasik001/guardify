@@ -58,6 +58,16 @@ export function decodeRevert(data: Hex | undefined): DecodedError {
   }
 }
 
+/** Public Base Sepolia RPC answers eth_getLogs for at most 200 blocks per request. */
+export const LOG_RANGE = 200n;
+
+/** Splits [from, to] into inclusive windows of at most `size` blocks. */
+export function blockWindows(from: bigint, to: bigint, size = LOG_RANGE): [bigint, bigint][] {
+  const out: [bigint, bigint][] = [];
+  for (let start = from; start <= to; start += size) out.push([start, start + size - 1n < to ? start + size - 1n : to]);
+  return out;
+}
+
 export class AgentChain {
   readonly pub: PublicClient;
   private readonly wallet: WalletClient;

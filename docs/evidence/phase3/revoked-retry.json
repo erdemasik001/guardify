@@ -1,0 +1,26 @@
+{
+  "mode": "deterministic",
+  "seconds": 1.568,
+  "outcomes": [
+    {
+      "invoiceId": "INV-005",
+      "amount": "0.01",
+      "outcome": "reverted",
+      "tx": "0xbb0a916cccc8fa44fe5790c8a96e91f3f32305d94c44a909aa3610fcdfe7a976",
+      "reason": "NotAgent(0x8B60C18B2193B79655A5f7f1Df459F829c6909DC)"
+    }
+  ],
+  "sent": [
+    {
+      "time": "2026-12-18T18:45:35.512Z",
+      "kind": "pay",
+      "invoiceId": "INV-005",
+      "to": "0xB7A6f83BE758725DC59771b4dcdfF5f2De089214",
+      "amount": "0.01",
+      "status": "reverted",
+      "reason": "NotAgent(0x8B60C18B2193B79655A5f7f1Df459F829c6909DC)",
+      "tx": "0xbb0a916cccc8fa44fe5790c8a96e91f3f32305d94c44a909aa3610fcdfe7a976",
+      "block": "73488332"
+    }
+  ]
+}
