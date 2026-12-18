@@ -1,1 +1,2 @@
+bash scripts/secret-scan.sh
 yarn lint-staged --verbose
