@@ -1,11 +1,28 @@
 # Security notes
 
-Filled in during Phase 5. Planned content:
+How Guardify handles each threat, how that is tested, and what it doesn't cover. Rule numbers (W, R, D) refer to [`architecture.md`](architecture.md) §4 and §8.
 
-- Threat model summary and how each threat (T1–T13 in `architecture.md` §6) is handled.
-- Invariants I1–I4 and the fuzz/invariant tests that check them.
-- Slither results and how each finding was handled.
-- Known limits (`architecture.md` §10).
+The main assumption: **the agent is untrusted**. Its model can be tricked and its key can be stolen, so every rule is enforced by the `AgentWallet` contract. The agent's prompt and the dashboard are conveniences, not protections.
+
+## Threats
+
+| # | Threat | Handling |
+|---|---|---|
+| T1 | A tricked agent pays a lookalike contract directly | Blocked: contract payees must pass the firewall (W2) |
+| T2 | The agent moves tokens by calling the token contract | Blocked: policy tokens can't be call targets, and asset-moving selectors are refused (W5) |
+| T3 | A contract has no published source, or lies about it | Blocked: no quorum means no call (default deny) |
+| T4 | Someone pays for false mismatches to block a good contract | No effect: a mismatch never erases a match and is not a veto (R2) |
+| T5 | A verified generic proxy vouches for copies that point at a drainer | Blocked by default: code containing `DELEGATECALL` is refused unless the owner allows it (D4) |
+| T6 | A verifier lies or is compromised | Reduced: the owner picks the verifiers, k of n must agree, any trusted one can veto. Staking is on the roadmap |
+| T7 | The agent's key is stolen | Contained: the thief is held by the same cap, threshold, firewall and expiry, and the owner can revoke or pause |
+| T8 | Reentrancy through a called contract | Blocked: reentrancy guard, effects before interactions, allowance reset to 0 |
+| T9 | The agent floods the approval queue | Bounded: at most 20 open items, each expiring after 7 days |
+| T10 | A malicious contract publishes its real source | **Known limit**: it verifies. Its code is public, and a trusted verifier can veto it |
+| T11 | Code is swapped at a verified address | Blocked: the check uses the code hash at call time, not the address |
+| T12 | EIP-7702 smart-account EOAs | Refused by default, because their code never reaches quorum. The owner can allow one manually |
+| T13 | The owner's key is stolen | **Out of scope**: the owner is the root of trust |
+
+Every threat except T10 and T13 maps to tests in [`test-matrix.md`](test-matrix.md) §8. Limits are listed in `architecture.md` §10 and in the README.
 
 ## Contracts: tests and static analysis (Phase 1, 2026-12-18)
 
