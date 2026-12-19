@@ -24,3 +24,7 @@ dist
 
 # agent run records
 data/runs/
+
+# vercel
+.vercel
+.env.local

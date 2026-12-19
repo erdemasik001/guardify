@@ -1,0 +1,19 @@
+# Only the dashboard is deployed. This file replaces .gitignore for uploads,
+# so secrets and local output are listed here too.
+.git
+.env
+.env.*
+node_modules
+.next
+.vercel
+docs
+data/runs
+
+# other workspaces: only what yarn install needs
+packages/agent/*
+!packages/agent/package.json
+packages/foundry/*
+!packages/foundry/package.json
+!packages/foundry/.env.example
+packages/verifier/*
+!packages/verifier/package.json

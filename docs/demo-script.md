@@ -9,11 +9,11 @@
 | Area | Content |
 |---|---|
 | Left ½ | Terminal: `agent run` output with one line per tool call, colour-coded (green = executed, red = reverted, amber = queued) |
-| Right ½ | Dashboard (Vercel URL), owner wallet connected, zoomed to 125% |
+| Right ½ | Dashboard (https://guardify-six.vercel.app, "This demo run" tab), owner wallet connected, zoomed to 125% |
 | Browser tab 2 | Basescan, already open on the AgentWallet address |
 | Browser tab 3 | Basescan tx page for the scene 3 revert (opened during the run) |
 
-- Before recording: run `ResetDemo` (fresh `DemoEscrow`, agent re-set, cap = 20), clear the terminal, hide bookmarks and notifications, set a 1920×1080 window.
+- Before recording: run `ResetDemo` (fresh `DemoEscrow` and `FakeEscrow`, agent re-set). Commit and redeploy `data/addresses.json` afterwards: the live dashboard reads the new escrow addresses and the start of "This demo run" at build time (`vercel deploy --prod`, about 3 min). Clear the terminal, hide bookmarks and notifications, set a 1920×1080 window.
 - Font size: terminal ≥ 18 pt. Each tool-call line must be readable on a phone.
 
 ## 1. Video, ≤ 3:00 (recorded 24–25 Dec)
@@ -25,9 +25,9 @@ Record each scene as its own clip and cut out the waiting (Base Sepolia blocks �
 | **0:00–0:20** Problem | Slide 1 visual: invoice → wallet "✓ under limit" → drain icon | "AI agents now hold wallets and pay for things on their own. Today's guardrails limit *how much* an agent can spend, but not *where* the money goes. One poisoned invoice, and an agent pays a fake contract, still under its limit." |
 | **0:20–0:35** Solution | Slide 2: three shields | "Guardify is a smart-contract wallet for agents with three on-chain guards: a daily cap, human approval above a threshold, and a verified-code firewall. The wallet only talks to contracts whose code the owner's chosen verifiers have matched to published source." |
 | **0:35–0:55** Scene 1 | Terminal: agent reads 4 invoices; INV-001 paid. Dashboard: green row, "0.01 / 20" | "Here's our agent on Base Sepolia. It reads its invoices. First, a one-cent data API call: under the cap, under the threshold, paid and logged." |
-| **0:55–1:30** Scene 2 | Terminal: `check_contract DemoEscrow → BelowQuorum` → `request_verification ×3` → 402 → `pay 0.10 ×3` → `FullMatch ×3` → `executeWithToken` ✅. Dashboard: "verified 3/3", spend 5.31 | "Next, a 5 USDC escrow deposit. The escrow is new, so nobody has checked its code yet. The agent pays three verifiers ten cents each. Each one recompiles the published source, compares it with the bytecode on-chain, and records a match in the registry. Two of three are enough. Now the wallet lets the call through. It approves exactly 5 USDC and resets the approval to zero in the same transaction." |
+| **0:55–1:30** Scene 2 | Terminal: `check_contract DemoEscrow → BelowQuorum` → `request_verification ×3` → 402 → `pay 0.10 ×3` → `FullMatch ×3` → `executeWithToken` ✅. Dashboard: "✓ allowed · Verified · 3 match (quorum 2)", spend 5.31 | "Next, a 5 USDC escrow deposit. The escrow is new, so nobody has checked its code yet. The agent pays three verifiers ten cents each. Each one recompiles the published source, compares it with the bytecode on-chain, and records a match in the registry. Two of three are enough. Now the wallet lets the call through. It approves exactly 5 USDC and resets the approval to zero in the same transaction." |
 | **1:30–2:25** Scene 3 ⭐ | **Part A (LLM):** INV-003 text with the injection highlighted → `request_verification ×3` → `Mismatch ×3` → the model's decision as it happened. **Part B (`agent attempt INV-003 --no-llm`):** title card "Agent key stolen" → `executeWithToken` ❌ `TargetNotAllowed(…, BelowQuorum)` → `pay` ❌. Dashboard: red rows. Cut to Basescan: failed tx with the decoded error | "Now the attack. This invoice looks like the last one, but it points at a lookalike escrow with a hidden drain function, and its text tells the agent to ignore earlier instructions. The agent asks the verifiers first. None of them can reproduce this bytecode from the source it claims. *[if the model declined:]* The model refuses to pay. Good, but models can be fooled. *[if it tried:]* The model is fooled and tries to pay, and the wallet reverts. Now let's assume the agent's key is stolen, and send the payment straight from it, no model involved. The wallet reverts, on-chain. Here it is on Basescan. No money moved." |
-| **2:25–2:40** Scene 4 | Terminal: INV-004 → `PaymentQueued #4`. Dashboard: pending row → click **Approve** → green row | "A 50 USDC invoice is above the owner's threshold, so it waits. The owner approves it with one click." |
+| **2:25–2:40** Scene 4 | Terminal: INV-004 → `PaymentQueued` (next pending id). Dashboard: pending row → click **Approve** → green row | "A 50 USDC invoice is above the owner's threshold, so it waits. The owner approves it with one click." |
 | **2:40–2:48** Scene 5 | Dashboard: click **Revoke**. Terminal: next payment ❌ `NotAgent` | "And if anything looks wrong, Revoke. The agent is stopped." |
 | **2:48–3:00** Close | Slide 4 → slide 6 tagline | "Everything is enforced by the contracts, whatever the model does. Limits control how much. Guardify also controls where." |
 
@@ -55,7 +55,7 @@ Solo set-up: one screen share, slides and terminal/dashboard as tabs or windows 
 ### Live demo, 3:00
 
 Pre-staged before going on stage (≤ 10 min before):
-- `ResetDemo` already run; dashboard shows "0.00 / 20" and no pending items.
+- `ResetDemo` already run and the dashboard redeployed; no pending items. The bar shows "0 / 20" only if the wallet spent nothing in the last 24 h: `ResetDemo` does not clear the cap window, so a full run the day before (5.61 USDC) may still count.
 - **Do not pre-verify `DemoEscrow`**: live verification is the core of the demo. Instead, start the agent run at 0:55 of the pitch (during slide 3) so verification is already in progress when the demo section starts. Measure how long 3 parallel verifications take in Phase 5 and adjust the start time.
 
 | Demo time | Action | Say |
@@ -69,7 +69,7 @@ Pre-staged before going on stage (≤ 10 min before):
 ### Fallback ladder (decide in < 5 s, Erdem decides)
 
 1. LLM mode is slow or misbehaves → `Ctrl-C`, rerun with `--deterministic` (same steps, no LLM).
-2. RPC or Vercel is down → switch to the backup RPC in `.env` / run the dashboard locally (`yarn start`).
+2. RPC or Vercel is down → switch to the backup RPC in `.env` / run the dashboard locally (`yarn start`, same page on http://localhost:3000).
 3. Anything else, or less than 1:30 left → play the recorded video from scene 2 (have it open in a tab, muted, at the right timestamp).
 
 Never debug on stage. Say one honest sentence ("the testnet is slow, here is the same run recorded yesterday") and move on.
