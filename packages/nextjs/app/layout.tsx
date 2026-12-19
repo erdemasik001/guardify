@@ -7,7 +7,7 @@ import { getMetadata } from "~~/utils/scaffold-eth/getMetadata";
 
 export const metadata = getMetadata({
   title: "Guardify",
-  description: "Owner dashboard for an AI agent's wallet on Base Sepolia",
+  description: "A wallet for AI agents that limits how much they spend, and also where. Live on Base Sepolia.",
 });
 
 const ScaffoldEthApp = ({ children }: { children: React.ReactNode }) => {

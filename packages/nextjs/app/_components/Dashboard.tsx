@@ -27,6 +27,16 @@ type Activity = {
 const POLL_MS = 3_000;
 const OPEN = 1; // PendingStatus.Open
 
+/** Day and time: the history spans several days. */
+const formatTime = (seconds: number) =>
+  new Date(seconds * 1000).toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+
 const toneStyle: Record<Tone, { dot: string; row: string; mark: string }> = {
   ok: { dot: "bg-success", row: "", mark: "✓" },
   wait: { dot: "bg-warning", row: "bg-warning/10", mark: "⏸" },
@@ -135,13 +145,25 @@ export function Dashboard() {
 
   return (
     <div className="w-full max-w-5xl mx-auto px-4 py-6 flex flex-col gap-4">
+      {/* Intro */}
+      <section className="px-1">
+        <h1 className="text-2xl font-bold m-0">Limits control how much. Guardify also controls where.</h1>
+        <p className="m-0 mt-1 opacity-80">
+          An AI agent pays invoices from this smart contract wallet. The wallet enforces a daily cap, asks the owner
+          about large payments, and refuses contracts whose code hasn&apos;t been verified.{" "}
+          <a className="link" href="https://github.com/erdemasik001/guardify#readme" target="_blank" rel="noreferrer">
+            How it works
+          </a>
+        </p>
+      </section>
+
       {/* Agent */}
       <section className="card bg-base-100 shadow-sm">
         <div className="card-body py-4 flex-row flex-wrap items-center justify-between gap-4">
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2 text-lg">
               <span
-                className={`inline-block w-3 h-3 rounded-full ${agentActive && !paused ? "bg-success" : "bg-error"}`}
+                className={`inline-block shrink-0 w-3 h-3 rounded-full ${agentActive && !paused ? "bg-success" : "bg-error"}`}
               />
               <span className="font-semibold">Agent</span>
               {state.data ? (
@@ -312,7 +334,7 @@ export function Dashboard() {
                     <div className="text-xs opacity-70 truncate">{row.detail}</div>
                   </div>
                   <div className="text-xs opacity-60 shrink-0 text-right">
-                    {row.time ? new Date(row.time * 1000).toLocaleTimeString() : ""}
+                    {row.time ? formatTime(row.time) : ""}
                     <br />
                     {link ? (
                       <a className="link" href={link} target="_blank" rel="noreferrer">
