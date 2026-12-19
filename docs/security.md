@@ -22,7 +22,7 @@ The main assumption: **the agent is untrusted**. Its model can be tricked and it
 | T12 | EIP-7702 smart-account EOAs | Refused by default, because their code never reaches quorum. The owner can allow one manually |
 | T13 | The owner's key is stolen | **Out of scope**: the owner is the root of trust |
 
-Every threat except T10 and T13 maps to tests in [`test-matrix.md`](test-matrix.md) §9. Limits are listed in `architecture.md` §10 and in the README.
+Every threat except T10 and T13 maps to tests in [`test-matrix.md`](test-matrix.md) §8. Limits are listed in `architecture.md` §10 and in the README.
 
 ## Contracts: tests and static analysis (Phase 1, 2026-12-18)
 
