@@ -54,6 +54,8 @@ Base Sepolia: `yarn deploy --network baseSepolia --keystore <foundry-keystore-na
 
 ### Dashboard
 
+**Live: https://guardify-six.vercel.app** (Base Sepolia, read-only unless you connect the owner wallet)
+
 `yarn start` serves the dashboard for the Base Sepolia deployment in `data/addresses.json`. The owner connects their wallet to approve, reject, revoke, restore or pause.
 
 - Blocked attempts are reverted transactions, so they leave no log (architecture D7). `GET /api/activity` finds them through the explorer API and replays each one at the block before it to decode the custom error. It tries Etherscan v2 first (`ETHERSCAN_API_KEY` in `packages/nextjs/.env.local`, server-side only), then Blockscout, which needs no key.

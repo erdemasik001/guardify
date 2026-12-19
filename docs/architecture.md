@@ -304,7 +304,7 @@ sequenceDiagram
 
 ### 4.6 Dashboard
 
-scaffold-eth-2 (Next.js), deployed on Vercel. The owner connects their own wallet.
+scaffold-eth-2 (Next.js), deployed on Vercel: https://guardify-six.vercel.app. The owner connects their own wallet.
 
 | Page | Data source |
 |---|---|

@@ -50,7 +50,18 @@ function explorers(): Explorer[] {
   return list;
 }
 
+/** One explorer call. If the explorer says we are over its rate limit, waits a little over a second and retries once. */
 async function explorerCall(ex: Explorer, params: Record<string, string>): Promise<ExplorerRow[]> {
+  try {
+    return await explorerCallOnce(ex, params);
+  } catch (err) {
+    if (!/rate limit|HTTP 429/i.test((err as Error).message)) throw err;
+    await new Promise(resolve => setTimeout(resolve, 1_100 + Math.random() * 400));
+    return explorerCallOnce(ex, params);
+  }
+}
+
+async function explorerCallOnce(ex: Explorer, params: Record<string, string>): Promise<ExplorerRow[]> {
   const res = await fetch(ex.url(params), { cache: "no-store", signal: AbortSignal.timeout(10_000) });
   if (!res.ok) throw new Error(`${ex.name} HTTP ${res.status}`);
   const body = (await res.json()) as { status?: string; message?: string; result?: unknown };
@@ -207,7 +218,7 @@ async function fromNode(client: PublicClient, from: bigint, to: bigint) {
 }
 
 let cached: { at: number; value: Promise<History> } | undefined;
-// The page polls every 3 s; one history load is three explorer calls, well inside Etherscan's free rate limit.
+// Per server instance. One history load is three explorer calls, exactly Etherscan's free limit of 3 per second.
 const TTL_MS = 4_000;
 
 /** Full history since the wallet's deployment, cached for a few seconds. */

@@ -12,6 +12,11 @@ import {
 import { RESET_BLOCK, WALLET, labelOf, walletAbi } from "~~/utils/guardify/config";
 import { IS_FORK, getHistory, liveClient } from "~~/utils/guardify/sources";
 
+// On Vercel the CDN shares one answer between all visitors, so the explorer's rate limit (3 calls/s) does not depend on
+// how many people have the page open. An older answer is served at once and refreshed in the background, so an open page
+// is a poll behind at most, and the first visitor after a quiet hour sees the fresh rows on the second poll.
+const SHARED_CACHE = "public, max-age=0, s-maxage=2, stale-while-revalidate=3600";
+
 /**
  * GET /api/activity?view=reset|all
  *
@@ -56,20 +61,23 @@ export async function GET(request: NextRequest) {
       }),
     );
 
-    return Response.json({
-      view,
-      since: since.toString(),
-      source: history.source,
-      fallback: history.fallback ?? null,
-      head: history.head.toString(),
-      forkBlock: history.forkBlock?.toString() ?? null,
-      fork: IS_FORK,
-      rows,
-      contracts: decisions,
-      queued: queuedPayments(events),
-      lastAgentSet: lastAgentSet(events) ?? null,
-    });
+    return Response.json(
+      {
+        view,
+        since: since.toString(),
+        source: history.source,
+        fallback: history.fallback ?? null,
+        head: history.head.toString(),
+        forkBlock: history.forkBlock?.toString() ?? null,
+        fork: IS_FORK,
+        rows,
+        contracts: decisions,
+        queued: queuedPayments(events),
+        lastAgentSet: lastAgentSet(events) ?? null,
+      },
+      { headers: { "Cache-Control": IS_FORK ? "no-store" : SHARED_CACHE } },
+    );
   } catch (err) {
-    return Response.json({ error: (err as Error).message }, { status: 502 });
+    return Response.json({ error: (err as Error).message }, { status: 502, headers: { "Cache-Control": "no-store" } });
   }
 }
