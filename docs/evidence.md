@@ -74,9 +74,9 @@ Deployed with `forge script script/Deploy.s.sol --broadcast` from the owner keys
 
 | Contract | Sourcify | Blockscout | Basescan |
 |---|---|---|---|
-| `VerificationRegistry` | ✅ `exact_match` | ✅ verified | ⏳ submitted, "Pending in queue" |
-| `AgentWallet` | ✅ `exact_match` | ✅ verified | ⏳ submitted, "Pending in queue" |
-| `DemoEscrow` | ✅ `exact_match` | ✅ verified | ⏳ submitted, "Pending in queue" |
+| `VerificationRegistry` | ✅ `exact_match` | ✅ verified | ✅ verified (checked 19 Dec) |
+| `AgentWallet` | ✅ `exact_match` | ✅ verified | ✅ verified (checked 19 Dec) |
+| `DemoEscrow` | ✅ `exact_match` | ✅ verified | ✅ verified (checked 19 Dec) |
 | `FakeEscrow` | — not submitted on purpose | — | — |
 
 `exact_match` (Sourcify's full match, metadata hash included) confirms the remapping fix: the build metadata holds no local paths. Sourcify: https://repo.sourcify.dev/84532/<address>.
@@ -253,3 +253,25 @@ ETH after the run:
 | payee supplier | 0.0000198 |
 
 The 5 USDC deposit can only be released or refunded by the wallet (the depositor). For the next rehearsal, top the wallet up from the owner, which holds 21.20 USDC.
+
+## Phase 4: owner dashboard, live on Vercel (19 Dec)
+
+**https://guardify-six.vercel.app** (Vercel project `guardify`, root directory `packages/nextjs`, deployed with `vercel deploy --prod`; no Git auto-deploy).
+
+### Live page against the Phase 3 records
+
+| On the page ("This demo run") | Phase 3 record |
+|---|---|
+| Agent `0x8B60…09DC` active, expires 2027-01-05; wallet 53.8 USDC | same |
+| "0 / 20 USDC" in the last 24 h | 6.21 right after the run; the 24 h window has since passed |
+| 3 blocked attempts: deposit and pay to `FakeEscrow` (`BelowQuorum`), payment after revoke (`NotAgent`) | the three failed transactions |
+| 50 USDC → supplier: queued, then approved by the owner (#1) | `PaymentQueued`, `approve(1)` |
+| `DemoEscrow` allowed (Verified), `FakeEscrow` blocked (BelowQuorum) | same |
+
+### Other checks
+
+- **Key safety:** the Etherscan key is a Vercel secret used only by `/api/activity`. It does not appear in the page, the API answers or any of the JavaScript and CSS files the page loads.
+- **Several visitors at once:** Etherscan's free limit is 3 calls per second, so `/api/activity` answers are shared through Vercel's CDN. With 8 simulated visitors polling every 3 s (80 requests), all answered 200 with the right number of rows, 78 from Etherscan and 2 from Blockscout; median 0.16 s, slowest 0.58 s. The first burst after a deploy (8 requests, empty cache) took up to 3.1 s, 7 of them from Blockscout.
+- **Upload list:** the only `.env*` files sent to Vercel are the `.env.example` templates (checked with `vercel deploy --dry`).
+- **Owner buttons:** Approve, Reject, Revoke, Restore and Pause were tested on a local anvil fork of Base Sepolia with a burner wallet as owner (18 Dec). They have not been used yet on the live site with the real owner wallet.
+- **Basescan:** `getsourcecode` returns the source for `VerificationRegistry`, `AgentWallet` and all three `DemoEscrow` deployments. Both `FakeEscrow` deployments are unverified, as intended.
