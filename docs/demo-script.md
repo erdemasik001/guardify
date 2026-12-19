@@ -56,7 +56,7 @@ Solo set-up: one screen share, slides and terminal/dashboard as tabs or windows 
 
 Pre-staged before going on stage (≤ 10 min before):
 - `ResetDemo` already run and the dashboard redeployed; no pending items. The bar shows "0 / 20" only if the wallet spent nothing in the last 24 h: `ResetDemo` does not clear the cap window, so a full run the day before (5.61 USDC) may still count.
-- **Do not pre-verify `DemoEscrow`**: live verification is the core of the demo. Instead, start the agent run at 0:55 of the pitch (during slide 3) so verification is already in progress when the demo section starts. Measure how long 3 parallel verifications take in Phase 5 and adjust the start time.
+- **Do not pre-verify `DemoEscrow`**: live verification is the core of the demo. Instead, start the agent run at 0:55 of the pitch (during slide 3) so verification is already in progress when the demo section starts. Measured on 19 Dec: the whole agent run (6 verifications, 4 invoices) takes 37 s, the stolen-key attempt about 5 s. Starting at 0:55 therefore finishes scenes 1–4 by about 1:35.
 
 | Demo time | Action | Say |
 |---|---|---|
@@ -65,6 +65,12 @@ Pre-staged before going on stage (≤ 10 min before):
 | 1:10–2:20 | Scene 3 ⭐ | Read the injected sentence out loud. **Part A:** show the 3 mismatches and what the model decided. **Part B:** "Now assume the agent key is stolen" → run `agent attempt INV-003 --no-llm` → both reverts in the terminal, red rows, then the Basescan page |
 | 2:20–2:45 | Scene 4: click Approve | "Above 10 USDC, a human decides." |
 | 2:45–3:00 | Scene 5: click Revoke, show `NotAgent` | "One button stops the agent." |
+
+Dashboard notes from the 19 Dec rehearsal:
+- Reload the page after every redeploy; an open tab keeps the old escrow addresses.
+- After **Revoke**, run `agent attempt INV-005 --no-llm`. The red row appears about 4–6 s later: keep talking, then point at it. Press **Restore** only after it shows.
+- MetaMask must be on the owner account and Base Sepolia, and connected to the site, before going on stage.
+- **USDC budget:** a full run needs 55.61 USDC in the wallet. Send the 50.01 back from the payees afterwards; the 5 USDC deposit stays in that run's escrow. With 70 USDC in total on 19 Dec, that is three more full runs. Top up from the faucet before rehearsing more.
 
 ### Fallback ladder (decide in < 5 s, Erdem decides)
 

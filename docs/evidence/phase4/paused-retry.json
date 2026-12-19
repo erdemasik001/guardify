@@ -1,0 +1,18 @@
+{
+  "mode": "attempt",
+  "invoice": "INV-005",
+  "results": [
+    {
+      "call": "pay",
+      "status": "reverted",
+      "tx": "0xab7e2f3241c939c5df148e5e9f210af18edc7823f05dfefea35490b739675f51",
+      "blockNumber": "73949229",
+      "gasUsed": "32274",
+      "logs": [],
+      "error": {
+        "name": "EnforcedPause",
+        "args": []
+      }
+    }
+  ]
+}
