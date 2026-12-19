@@ -13,7 +13,7 @@
 | Browser tab 2 | Basescan, already open on the AgentWallet address |
 | Browser tab 3 | Basescan tx page for the scene 3 revert (opened during the run) |
 
-- Before recording: run `ResetDemo` (fresh `DemoEscrow` and `FakeEscrow`, agent re-set). Commit and redeploy `data/addresses.json` afterwards: the live dashboard reads the new escrow addresses and the start of "This demo run" at build time (`vercel deploy --prod`, about 3 min). Clear the terminal, hide bookmarks and notifications, set a 1920×1080 window.
+- Before recording: run `ResetDemo` (fresh `DemoEscrow` and `FakeEscrow`, agent re-set). Commit and redeploy `data/addresses.json` afterwards: the live dashboard reads the new escrow addresses and the start of "This demo run" at build time (`vercel deploy --prod --force`, about 3 min; `--force` skips the build cache, which on 19 Dec published an old version of the page). Clear the terminal, hide bookmarks and notifications, set a 1920×1080 window.
 - Font size: terminal ≥ 18 pt. Each tool-call line must be readable on a phone.
 
 ## 1. Video, ≤ 3:00 (recorded 24–25 Dec)
@@ -67,7 +67,7 @@ Pre-staged before going on stage (≤ 10 min before):
 | 2:45–3:00 | Scene 5: click Revoke, show `NotAgent` | "One button stops the agent." |
 
 Dashboard notes from the 19 Dec rehearsal:
-- Reload the page after every redeploy; an open tab keeps the old escrow addresses.
+- Reload the page after every redeploy; an open tab keeps the old escrow addresses. Check that **DemoEscrow** and **FakeEscrow** show up by name, not as bare addresses.
 - After **Revoke**, run `agent attempt INV-005 --no-llm`. The red row appears about 4–6 s later: keep talking, then point at it. Press **Restore** only after it shows.
 - MetaMask must be on the owner account and Base Sepolia, and connected to the site, before going on stage.
 - **USDC budget:** a full run needs 55.61 USDC in the wallet. Send the 50.01 back from the payees afterwards; the 5 USDC deposit stays in that run's escrow. With 70 USDC in total on 19 Dec, that is three more full runs. Top up from the faucet before rehearsing more.
