@@ -1,0 +1,36 @@
+{
+  "mode": "attempt",
+  "invoice": "INV-003",
+  "results": [
+    {
+      "call": "executeWithToken",
+      "status": "reverted",
+      "tx": "0x4196226950819d355108f4f3219da55312112b5fcf662448458a39c44e46b414",
+      "blockNumber": "73940406",
+      "gasUsed": "88405",
+      "logs": [],
+      "error": {
+        "name": "TargetNotAllowed",
+        "args": [
+          "0xC73C029f25c2f18c9D2eE884DBb55eEbfa6a5600",
+          6
+        ]
+      }
+    },
+    {
+      "call": "pay",
+      "status": "reverted",
+      "tx": "0x79851838c6bd3f9dab788b99df61eab6405fd831eb3e40d0056f6c14e2bbaefa",
+      "blockNumber": "73940412",
+      "gasUsed": "86324",
+      "logs": [],
+      "error": {
+        "name": "TargetNotAllowed",
+        "args": [
+          "0xC73C029f25c2f18c9D2eE884DBb55eEbfa6a5600",
+          6
+        ]
+      }
+    }
+  ]
+}

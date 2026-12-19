@@ -1,6 +1,6 @@
 import fixture from "./fixtures/phase3-live.json";
 import { type Hex, encodeErrorResult, stringToHex } from "viem";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   type FailedTx,
   type RawLog,
@@ -15,6 +15,19 @@ import {
   queuedPayments,
 } from "~~/utils/guardify/activity";
 import { walletAbi } from "~~/utils/guardify/config";
+
+// The fixture is the Phase 3 run, so pin that run's addresses: ResetDemo changes the real file.
+vi.mock("../../../data/addresses.json", async importOriginal => {
+  const { default: current } = await importOriginal<{ default: Record<string, unknown> }>();
+  return {
+    default: {
+      ...current,
+      demoEscrow: "0xA7Dcf88414587B019DD1E3b66f6F75DEcC9A7390",
+      fakeEscrow: "0x586dC7e44737C5f7C9213daB0f141cc72fc8AB56",
+      resetBlock: 73487670,
+    },
+  };
+});
 
 // Real data from the Phase 3 live run on Base Sepolia (docs/evidence.md, blocks 73487670–73488400):
 // the wallet's and the registry's logs, and the failed wallet txs with revert data from replaying them.

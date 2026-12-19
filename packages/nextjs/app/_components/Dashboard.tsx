@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { type Address, type Hex, erc20Abi, isAddressEqual } from "viem";
+import { type Address, type Hex, erc20Abi, isAddressEqual, parseUnits } from "viem";
 import { useAccount, useReadContracts, useWriteContract } from "wagmi";
 import { RainbowKitCustomConnectButton } from "~~/components/scaffold-eth";
 import { useTargetNetwork, useTransactor } from "~~/hooks/scaffold-eth";
 import type { ContractVerdicts, QueuedPayment, Row, Tone } from "~~/utils/guardify/activity";
 import { nameOf, shortAddress, usdc } from "~~/utils/guardify/activity";
-import { AGENT, DEFAULT_AGENT_EXPIRY, USDC, WALLET, walletAbi } from "~~/utils/guardify/config";
+import { AGENT, DEFAULT_AGENT_EXPIRY, USDC, USDC_DECIMALS, WALLET, walletAbi } from "~~/utils/guardify/config";
 
 type Activity = {
   view: "reset" | "all";
@@ -98,6 +98,9 @@ export function Dashboard() {
     const p = pendingReads.data?.[i]?.result as { status: number } | undefined;
     return p && Number(p.status) === OPEN;
   });
+
+  // approving more than the wallet holds would only revert
+  const tooLarge = (q: QueuedPayment) => balance !== undefined && parseUnits(q.amount, USDC_DECIMALS) > balance;
 
   const isOwner = !!address && !!owner && isAddressEqual(address, owner);
   // eslint-disable-next-line react-hooks/purity -- the expiry check needs the current time on every render
@@ -235,11 +238,16 @@ export function Dashboard() {
                 <div>
                   <span className="font-mono">#{q.id}</span> <span className="font-semibold">{q.amount} USDC</span> →{" "}
                   {nameOf(q.to)} {q.memo && <span className="opacity-70">· invoice {q.memo}</span>}
+                  {tooLarge(q) && (
+                    <div className="text-xs opacity-80">
+                      Can&apos;t be approved now: the wallet holds only {usdc(balance!)} USDC.
+                    </div>
+                  )}
                 </div>
                 <div className="flex gap-2">
                   <button
                     className="btn btn-success btn-sm"
-                    disabled={!isOwner || !!busy}
+                    disabled={!isOwner || !!busy || tooLarge(q)}
                     onClick={() => send(`approve-${q.id}`, "approve", [BigInt(q.id)])}
                   >
                     {busy === `approve-${q.id}` ? <span className="loading loading-spinner loading-xs" /> : null}

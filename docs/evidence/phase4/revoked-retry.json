@@ -1,0 +1,20 @@
+{
+  "mode": "attempt",
+  "invoice": "INV-005",
+  "results": [
+    {
+      "call": "pay",
+      "status": "reverted",
+      "tx": "0x26738497834bccd0158ab965696e2ac9f49e7c297a8125ac33630877467590d5",
+      "blockNumber": "73948994",
+      "gasUsed": "29989",
+      "logs": [],
+      "error": {
+        "name": "NotAgent",
+        "args": [
+          "0x8B60C18B2193B79655A5f7f1Df459F829c6909DC"
+        ]
+      }
+    }
+  ]
+}
