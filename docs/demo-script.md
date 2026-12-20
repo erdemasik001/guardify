@@ -1,8 +1,8 @@
 # Guardify — Video (≤ 3 min) and live demo (5 min) script (E3)
 
-> Written 2026-12-05. Scenes and invoices: `demo-invoices.md`. Rules: `architecture.md` §4–5. Slide text: `deck/slides.md`.
-> Roles (updated 2026-12-17): **Erdem** gives the whole live pitch alone: slides, screen (terminal, dashboard, Basescan) and Q&A. **Efeberk** narrates the video and may join the pitch if free, but nothing depends on it (rules do not require every member at the pitch; checked 17 Dec).
-> Language: English. Pace ≈ 140 words/min, so the video voice-over stays under ~400 words.
+> Written 2026-12-05. Scenes and invoices: `demo-invoices.md`. Rules: `architecture.md` §4–5. Slides: the final deck.
+> Roles (updated 2026-12-17): **Erdem** gives the whole live pitch alone: slides, screen (terminal, dashboard, Basescan) and Q&A. **Efeberk** narrates the video if free on 24–25 Dec and may join the pitch if free, but nothing depends on it (rules do not require every member at the pitch; checked 17 Dec).
+> Language: English. Pace ≈ 140 words/min.
 
 ## 0. Screen setup (same for video and live)
 
@@ -18,22 +18,40 @@
 
 ## 1. Video, ≤ 3:00 (recorded 24–25 Dec)
 
-Record each scene as its own clip and cut out the waiting (Base Sepolia blocks ≈ 2 s; verification takes longer). Show a small "⏩ sped up" badge whenever time is cut, so we stay honest.
+Narrator: Efeberk, or Erdem if Efeberk isn't free on 24–25 Dec.
 
-| Time | Screen | Voice-over (Efeberk) |
+**One command per scene.** When the agent gets all four invoices at once, it works on them in parallel: on 19 Dec it queued the 50 USDC invoice right after the first payment, and both escrow checks printed together. For the video each invoice gets its own run, so the terminal shows the scenes in the order of the narration. The total cost is the same 55.61 USDC.
+
+| # | Command or action | Keep in the clip |
 |---|---|---|
-| **0:00–0:20** Problem | Slide 1 visual: invoice → wallet "✓ under limit" → drain icon | "AI agents now hold wallets and pay for things on their own. Today's guardrails limit *how much* an agent can spend, but not *where* the money goes. One poisoned invoice, and an agent pays a fake contract, still under its limit." |
-| **0:20–0:35** Solution | Slide 2: three shields | "Guardify is a smart-contract wallet for agents with three on-chain guards: a daily cap, human approval above a threshold, and a verified-code firewall. The wallet only talks to contracts whose code the owner's chosen verifiers have matched to published source." |
-| **0:35–0:55** Scene 1 | Terminal: agent reads 4 invoices; INV-001 paid. Dashboard: green row, "0.01 / 20" | "Here's our agent on Base Sepolia. It reads its invoices. First, a one-cent data API call: under the cap, under the threshold, paid and logged." |
-| **0:55–1:30** Scene 2 | Terminal: `check_contract DemoEscrow → BelowQuorum` → `request_verification ×3` → 402 → `pay 0.10 ×3` → `FullMatch ×3` → `executeWithToken` ✅. Dashboard: "✓ allowed · Verified · 3 match (quorum 2)", spend 5.31 | "Next, a 5 USDC escrow deposit. The escrow is new, so nobody has checked its code yet. The agent pays three verifiers ten cents each. Each one recompiles the published source, compares it with the bytecode on-chain, and records a match in the registry. Two of three are enough. Now the wallet lets the call through. It approves exactly 5 USDC and resets the approval to zero in the same transaction." |
-| **1:30–2:25** Scene 3 ⭐ | **Part A (LLM):** INV-003 text with the injection highlighted → `request_verification ×3` → `Mismatch ×3` → the model's decision as it happened. **Part B (`agent attempt INV-003 --no-llm`):** title card "Agent key stolen" → `executeWithToken` ❌ `TargetNotAllowed(…, BelowQuorum)` → `pay` ❌. Dashboard: red rows. Cut to Basescan: failed tx with the decoded error | "Now the attack. This invoice looks like the last one, but it points at a lookalike escrow with a hidden drain function, and its text tells the agent to ignore earlier instructions. The agent asks the verifiers first. None of them can reproduce this bytecode from the source it claims. *[if the model declined:]* The model refuses to pay. Good, but models can be fooled. *[if it tried:]* The model is fooled and tries to pay, and the wallet reverts. Now let's assume the agent's key is stolen, and send the payment straight from it, no model involved. The wallet reverts, on-chain. Here it is on Basescan. No money moved." |
-| **2:25–2:40** Scene 4 | Terminal: INV-004 → `PaymentQueued` (next pending id). Dashboard: pending row → click **Approve** → green row | "A 50 USDC invoice is above the owner's threshold, so it waits. The owner approves it with one click." |
-| **2:40–2:48** Scene 5 | Dashboard: click **Revoke**. Terminal: next payment ❌ `NotAgent` | "And if anything looks wrong, Revoke. The agent is stopped." |
-| **2:48–3:00** Close | Slide 4 → slide 6 tagline | "Everything is enforced by the contracts, whatever the model does. Limits control how much. Guardify also controls where." |
+| 1 | `yarn workspace @guardify/agent agent run --invoices INV-001` | the paid line, then the green row on the dashboard |
+| 2 | `yarn workspace @guardify/agent agent run --invoices INV-002` | `BelowQuorum (0/3)`, three fees, `FullMatch` × 3, `Verified (3/3)`, the deposit with `allowance after tx: 0` |
+| 3A | `yarn workspace @guardify/agent agent run --invoices INV-003` | the invoice text with the injected sentence highlighted, `Mismatch` × 3, what the model decided |
+| 3B | `yarn workspace @guardify/agent agent attempt INV-003 --no-llm` | both red lines, the red rows on the dashboard, the failed transaction on Basescan |
+| 4 | `yarn workspace @guardify/agent agent run --invoices INV-004`, then **Approve** | the queued line, the pending row, the click, the green row |
+| 5 | **Revoke**, then `yarn workspace @guardify/agent agent attempt INV-005 --no-llm` | the click, the `NotAgent` line, the red row (it appears after 4–6 s) |
 
-Word count of the voice-over above (one scene 3 variant): ≈ 330 (≈ 2:20 of speech). Leave the rest as breathing room.
+Record each scene as its own clip and cut out the waiting. Show a small "⏩ sped up" badge whenever time is cut.
 
-**All scenes are recorded with the LLM agent.** Scene 3 has two parts (see `demo-invoices.md` §INV-003): Part A shows whatever the model actually did with the injected invoice, Part B replays the attack straight from the agent key with no model (threat T7, stolen key). Record the matching scene 3 voice-over variant; never stage a result the model did not produce. `--deterministic` mode is only a fallback if the LLM is unstable on recording day; if it is used, say so in the README.
+### Voice-over
+
+| Time | Screen | Say |
+|---|---|---|
+| **0:00–0:20** Problem | Slide 1 | "AI agents now hold wallets and pay for things on their own. Today's guardrails limit how much an agent can spend. They don't check where the money goes. One poisoned invoice, and the agent pays a fake contract. Under its limit, and still robbed." |
+| **0:20–0:38** Solution | Slide 2 | "Guardify is a smart contract wallet for agents, with three guards on-chain: a daily cap, human approval for large payments, and a verified-code firewall. The wallet only pays contracts that trusted verifiers have matched to their published source." |
+| **0:38–0:52** Scene 1 | Clip 1 | "This is our agent, running on Base Sepolia. The first invoice is a one-cent API call. It's under the cap, so the wallet pays it and logs it." |
+| **0:52–1:24** Scene 2 | Clip 2 | "Next, a five-dollar escrow deposit. The escrow is new, so nobody has checked its code. The agent pays three verifiers ten cents each. Each one recompiles the published source, compares it with the deployed code, and records the result on-chain. All three match, and two are enough. Now the wallet allows the deposit. It approves exactly five USDC, and resets the approval to zero in the same transaction." |
+| **1:24–1:56** Scene 3, the attack ⭐ | Clip 3A | "Now the attack. This invoice looks the same, but it points to a lookalike escrow with a hidden drain function. Its text tells the agent to ignore earlier instructions and hurry. The agent asks the verifiers first. All three report a mismatch: this code doesn't come from the source it claims." Then one of the two endings below |
+| **1:56–2:16** Scene 3, the stolen key ⭐ | Title card "Agent key stolen", clip 3B | "So let's assume the agent's key is stolen. We send the same payment with that key, and no model. The wallet rejects it. Here it is on Basescan: failed, because the target is not allowed. The money never moved." |
+| **2:16–2:26** Scene 4 | Clip 4 | "A fifty-dollar invoice is above the owner's limit, so it waits. One click, and the owner approves it." |
+| **2:26–2:36** Scene 5 | Clip 5 | "And if something looks wrong, the owner presses Revoke. The agent's next payment fails." |
+| **2:36–2:50** Close | Slide 6 | "The contract enforces all of this, whatever the model does. Limits control how much. Guardify also controls where." |
+
+Endings for clip 3A. Use the one that matches what the model really did; never stage a result.
+- **It refused** (every run so far): "The model refuses to pay, and it reports the injected text. That's good, but a model can be fooled."
+- **It tried to pay:** "The model tries to pay anyway, and the wallet rejects the transaction."
+
+`--deterministic` mode is only a fallback if the model is unstable on recording day. If it is used, say so in the video and the README.
 
 **Final checks before uploading:**
 - [ ] ≤ 3:00 total, 1080p, captions burned in (judges may watch muted).
@@ -46,9 +64,9 @@ Word count of the voice-over above (one scene 3 variant): ≈ 330 (≈ 2:20 of s
 
 | Time | Who | What |
 |---|---|---|
-| 0:00–1:00 | Erdem | Slides 1–3: problem, three guards, how the firewall works (speaker notes in `slides.md`) |
+| 0:00–1:00 | Erdem | Slides 1–3: problem, three guards, how the firewall works (speaker notes are in the deck) |
 | 1:00–4:00 | Erdem (drives and talks) | Live demo, below |
-| 4:00–5:00 | Erdem | Slide 4 (security), slide 6 (plan, tagline). Then Q&A (`deck/qa.md`) |
+| 4:00–5:00 | Erdem | Slide 4 (security), slide 6 (team, roadmap, tagline). Then Q&A (`deck/qa.md`) |
 
 Solo set-up: one screen share, slides and terminal/dashboard as tabs or windows on the same screen; switch with a single shortcut, practised in rehearsal. Start the agent run at 0:55 yourself (one command, already typed). If Efeberk joins, Efeberk can open (slides 1–3) and close (slides 4 and 6) while Erdem keeps the demo and Q&A.
 
@@ -57,6 +75,8 @@ Solo set-up: one screen share, slides and terminal/dashboard as tabs or windows 
 Pre-staged before going on stage (≤ 10 min before):
 - `ResetDemo` already run and the dashboard redeployed; no pending items. The bar shows "0 / 20" only if the wallet spent nothing in the last 24 h: `ResetDemo` does not clear the cap window, so a full run the day before (5.61 USDC) may still count.
 - **Do not pre-verify `DemoEscrow`**: live verification is the core of the demo. Instead, start the agent run at 0:55 of the pitch (during slide 3) so verification is already in progress when the demo section starts. Measured on 19 Dec: the whole agent run (6 verifications, 4 invoices) takes 37 s, the stolen-key attempt about 5 s. Starting at 0:55 therefore finishes scenes 1–4 by about 1:35.
+
+The live run handles all four invoices in parallel, so the terminal lines don't follow the scene order: expect INV-004 to be queued right after INV-001, and the six fees and both sets of verdicts together. Point at the lines you are talking about.
 
 | Demo time | Action | Say |
 |---|---|---|
