@@ -1,10 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { type ComponentType, type ReactNode, type SVGProps, useState } from "react";
+import { HeroGlow } from "./HeroGlow";
 import { useQuery } from "@tanstack/react-query";
 import { type Address, type Hex, erc20Abi, isAddressEqual, parseUnits } from "viem";
 import { useAccount, useReadContracts, useWriteContract } from "wagmi";
-import { RainbowKitCustomConnectButton } from "~~/components/scaffold-eth";
+import {
+  ArrowTopRightOnSquareIcon,
+  BanknotesIcon,
+  ChartBarIcon,
+  CheckIcon,
+  ClockIcon,
+  CpuChipIcon,
+  HandRaisedIcon,
+  InformationCircleIcon,
+  NoSymbolIcon,
+  WalletIcon,
+} from "@heroicons/react/24/outline";
 import { useTargetNetwork, useTransactor } from "~~/hooks/scaffold-eth";
 import type { ContractVerdicts, QueuedPayment, Row, Tone } from "~~/utils/guardify/activity";
 import { nameOf, shortAddress, usdc } from "~~/utils/guardify/activity";
@@ -37,13 +49,74 @@ const formatTime = (seconds: number) =>
     second: "2-digit",
   });
 
-const toneStyle: Record<Tone, { dot: string; row: string; mark: string }> = {
-  ok: { dot: "bg-success", row: "", mark: "✓" },
-  wait: { dot: "bg-warning", row: "bg-warning/10", mark: "⏸" },
-  blocked: { dot: "bg-error", row: "bg-error/10", mark: "⛔" },
-  fee: { dot: "bg-base-300", row: "opacity-70", mark: "$" },
-  info: { dot: "bg-base-300", row: "opacity-80", mark: "i" },
+const EXPLORER = "https://sepolia.basescan.org";
+
+const toneStyle: Record<Tone, { icon: Icon; mark: string; row: string }> = {
+  ok: { icon: CheckIcon, mark: "bg-success/12 text-success", row: "" },
+  wait: { icon: ClockIcon, mark: "bg-warning/25 text-[#7d5200]", row: "" },
+  blocked: { icon: NoSymbolIcon, mark: "bg-error text-error-content", row: "bg-error/6" },
+  fee: { icon: BanknotesIcon, mark: "bg-secondary text-primary", row: "" },
+  info: { icon: InformationCircleIcon, mark: "bg-base-200 text-base-content/70", row: "" },
 };
+
+const isMatch = (verdict: string) => verdict === "FullMatch" || verdict === "PartialMatch";
+
+const AddressLink = ({ address }: { address: Address }) => (
+  <a
+    className="font-mono text-[0.92em] underline decoration-current/30 underline-offset-4 hover:decoration-current"
+    href={`${EXPLORER}/address/${address}`}
+    target="_blank"
+    rel="noreferrer"
+  >
+    {shortAddress(address)}
+  </a>
+);
+
+type Icon = ComponentType<SVGProps<SVGSVGElement>>;
+
+/** One value of the wallet's live state. */
+const Stat = ({
+  icon: Icon,
+  label,
+  value,
+  children,
+}: {
+  icon: Icon;
+  label: string;
+  value: ReactNode;
+  children?: ReactNode;
+}) => (
+  <div className="rounded-2xl lg:rounded-3xl bg-base-100 shadow-card p-3.5 lg:p-5 flex flex-col gap-1 min-w-0">
+    <div className="flex lg:flex-col lg:items-start items-center gap-2 lg:gap-4 text-[0.8125rem] lg:text-sm whitespace-nowrap text-base-content/75 lg:mb-0.5">
+      <span className="shrink-0 size-7 lg:size-10 rounded-lg lg:rounded-xl bg-secondary text-primary flex items-center justify-center">
+        <Icon className="size-4.5 lg:size-5" strokeWidth={1.8} aria-hidden="true" />
+      </span>
+      {label}
+    </div>
+    <div className="text-xl lg:text-2xl font-semibold tracking-tight tabular-nums mt-1 lg:mt-0">{value}</div>
+    <div className="text-xs text-base-content/70 mt-auto pt-1">{children}</div>
+  </div>
+);
+
+const Card = ({
+  title,
+  aside,
+  className = "",
+  children,
+}: {
+  title: string;
+  aside?: ReactNode;
+  className?: string;
+  children?: ReactNode;
+}) => (
+  <section className={`rounded-3xl bg-base-100 shadow-card p-3 min-w-0 ${className}`}>
+    <div className="flex flex-wrap items-center justify-between gap-2 px-2 sm:px-3 min-h-10">
+      <h2 className="font-heading text-lg font-bold m-0">{title}</h2>
+      {aside}
+    </div>
+    {children}
+  </section>
+);
 
 export function Dashboard() {
   const { address } = useAccount();
@@ -134,63 +207,122 @@ export function Dashboard() {
       : DEFAULT_AGENT_EXPIRY;
 
   const txLink = (row: { tx: Hex; block: string }) => {
-    const explorer = "https://sepolia.basescan.org";
     if (data?.fork && data.forkBlock && BigInt(row.block) > BigInt(data.forkBlock)) return undefined;
-    return `${explorer}/tx/${row.tx}`;
+    return `${EXPLORER}/tx/${row.tx}`;
   };
 
   const cap = policy?.[1];
   const threshold = policy?.[2];
   const pct = cap && spent !== undefined ? Math.min(100, Number((spent * 10000n) / (cap === 0n ? 1n : cap)) / 100) : 0;
 
+  const live = agentActive && !paused;
+  const capTone = pct >= 100 ? "bg-error" : pct >= 75 ? "bg-warning" : "bg-primary";
+
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 py-6 flex flex-col gap-4">
-      {/* Intro */}
-      <section className="px-1">
-        <h1 className="text-2xl font-bold m-0">Limits control how much. Guardify also controls where.</h1>
-        <p className="m-0 mt-1 opacity-80">
+    <div className="relative flex flex-col">
+      {/* Intro. The glow runs up behind the header and down behind the first cards. */}
+      <div className="absolute inset-x-0 -top-18 h-[36rem] lg:h-[46rem] overflow-hidden pointer-events-none">
+        <HeroGlow className="absolute left-1/2 -translate-x-1/2 -top-10 lg:-top-6 w-[52rem] lg:w-[68rem] max-w-none h-auto opacity-85" />
+      </div>
+      <section className="relative w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-7 lg:pt-14 lg:pb-16 text-center">
+        <h1 className="font-heading text-2xl sm:text-4xl lg:text-6xl font-bold leading-[1.1]! tracking-[-0.02em] m-0 text-balance">
+          <span className="block">Limits control how much.</span>{" "}
+          <span className="block">Guardify also controls where.</span>
+        </h1>
+        <p className="m-0 mx-auto mt-3 lg:mt-6 max-w-[38rem] text-sm lg:text-lg text-pretty">
           An AI agent pays invoices from this smart contract wallet. The wallet enforces a daily cap, asks the owner
-          about large payments, and refuses contracts whose code hasn&apos;t been verified.{" "}
-          <a className="link" href="https://github.com/erdemasik001/guardify#readme" target="_blank" rel="noreferrer">
-            How it works
-          </a>
+          about large payments, and refuses contracts whose code hasn&apos;t been verified.
         </p>
       </section>
 
-      {/* Agent */}
-      <section className="card bg-base-100 shadow-sm">
-        <div className="card-body py-4 flex-row flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-2 text-lg">
-              <span
-                className={`inline-block shrink-0 w-3 h-3 rounded-full ${agentActive && !paused ? "bg-success" : "bg-error"}`}
-              />
-              <span className="font-semibold">Agent</span>
-              {state.data ? (
-                <>
-                  <span className="font-mono">{agent && agentActive ? shortAddress(agent) : "none"}</span>
-                  <span className="opacity-70">
-                    {agentActive
-                      ? `· active · expires ${new Date(Number(expiry) * 1000).toISOString().slice(0, 10)}`
-                      : "· revoked"}
-                    {paused ? " · wallet paused" : ""}
-                  </span>
-                </>
+      <div className="relative w-full max-w-6xl mx-auto px-4 sm:px-6 flex flex-col gap-3 lg:gap-5">
+        {/* Live state */}
+        <section className="grid grid-cols-2 md:grid-cols-4 gap-3 lg:gap-5">
+          <Stat
+            icon={CpuChipIcon}
+            label="Agent"
+            value={
+              state.data ? (
+                <span className="flex items-center gap-2.5">
+                  {agentActive ? (paused ? "Paused" : "Active") : "Revoked"}
+                  <span
+                    className={`shrink-0 size-2.5 rounded-full ring-4 ${live ? "bg-success ring-success/15" : "bg-error ring-error/15"}`}
+                  />
+                </span>
               ) : (
                 <span className="loading loading-dots loading-sm" />
-              )}
+              )
+            }
+          >
+            {agent && agentActive ? (
+              <>
+                <AddressLink address={agent} />{" "}
+                <span className="whitespace-nowrap">
+                  until {new Date(Number(expiry) * 1000).toISOString().slice(0, 10)}
+                </span>
+              </>
+            ) : state.data ? (
+              "No key can spend from this wallet"
+            ) : null}
+          </Stat>
+          <Stat icon={WalletIcon} label="Wallet balance" value={balance !== undefined ? `${usdc(balance)} USDC` : "…"}>
+            <AddressLink address={WALLET} />
+          </Stat>
+          <Stat
+            icon={ChartBarIcon}
+            label="Spent in 24 h"
+            value={
+              spent !== undefined && cap !== undefined ? (
+                <>
+                  {usdc(spent)} <span className="font-normal text-base-content/65">/ {usdc(cap)} USDC</span>
+                </>
+              ) : (
+                "…"
+              )
+            }
+          >
+            <div
+              role="progressbar"
+              aria-label="Daily cap used"
+              aria-valuenow={Math.round(pct)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              className="h-2 rounded-full bg-base-300 overflow-hidden mb-1.5"
+            >
+              <div
+                className={`h-full rounded-full transition-[width] duration-500 ${capTone}`}
+                style={{ width: `${pct}%` }}
+              />
             </div>
-            <div className="text-sm opacity-70">
-              AgentWallet <span className="font-mono">{shortAddress(WALLET)}</span> · balance{" "}
-              {balance !== undefined ? `${usdc(balance)} USDC` : "…"} · owner{" "}
-              <span className="font-mono">{owner ? shortAddress(owner) : "…"}</span>
-            </div>
+            Fees included
+          </Stat>
+          <Stat
+            icon={HandRaisedIcon}
+            label="Approval above"
+            value={threshold !== undefined ? `${usdc(threshold)} USDC` : "…"}
+          >
+            Paid outside the cap
+          </Stat>
+        </section>
+
+        {/* Owner controls */}
+        <section className="rounded-2xl lg:rounded-3xl bg-base-100 shadow-card pl-5 lg:pl-6 pr-3 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-sm text-base-content/80">
+            Owner {owner ? <AddressLink address={owner} /> : "…"}
+            {isOwner ? " · connected" : address ? " · the connected wallet isn't the owner" : " · connect it to act"}
           </div>
           <div className="flex flex-wrap gap-2 items-center">
-            {!isOwner && <span className="text-sm opacity-70">Connect the owner wallet to act</span>}
+            <button
+              className="btn btn-secondary disabled:text-base-content/65"
+              disabled={!isOwner || !!busy}
+              onClick={() => send("pause", paused ? "unpause" : "pause")}
+            >
+              {busy === "pause" ? <span className="loading loading-spinner loading-sm" /> : null}
+              {paused ? "Unpause wallet" : "Pause wallet"}
+            </button>
             {!state.data ? null : agentActive ? (
               <button
-                className="btn btn-error"
+                className="btn btn-error disabled:text-base-content/65"
                 disabled={!isOwner || !!busy}
                 onClick={() => send("revoke", "revokeAgent")}
               >
@@ -199,7 +331,7 @@ export function Dashboard() {
               </button>
             ) : (
               <button
-                className="btn btn-success"
+                className="btn btn-success disabled:text-base-content/65"
                 disabled={!isOwner || !!busy}
                 onClick={() => send("restore", "setAgent", [restoreAgent, restoreExpiry])}
               >
@@ -207,192 +339,221 @@ export function Dashboard() {
                 Restore agent
               </button>
             )}
-            <button
-              className="btn btn-outline btn-sm"
-              disabled={!isOwner || !!busy}
-              onClick={() => send("pause", paused ? "unpause" : "pause")}
-            >
-              {paused ? "Unpause wallet" : "Pause wallet"}
-            </button>
-            {!address && <RainbowKitCustomConnectButton />}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Cap */}
-      <section className="card bg-base-100 shadow-sm">
-        <div className="card-body py-4 gap-2">
-          <div className="flex flex-wrap justify-between items-baseline gap-2">
-            <div className="text-lg">
-              <span className="font-semibold">Last 24 h:</span>{" "}
-              <span className="font-mono text-xl">
-                {spent !== undefined && cap !== undefined ? `${usdc(spent)} / ${usdc(cap)} USDC` : "…"}
-              </span>
-            </div>
-            <div className="opacity-70">
-              Owner approval above {threshold !== undefined ? `${usdc(threshold)} USDC` : "…"}
-            </div>
-          </div>
-          <progress
-            className={`progress w-full ${pct >= 100 ? "progress-error" : pct >= 75 ? "progress-warning" : "progress-success"}`}
-            value={pct}
-            max={100}
-          />
-          <div className="text-xs opacity-60">
-            Counts automatic payments, contract calls and verification fees. Payments the owner approves don&apos;t
-            count.
-          </div>
-        </div>
-      </section>
-
-      {/* Pending approvals */}
-      <section className="card bg-base-100 shadow-sm">
-        <div className="card-body py-4 gap-2">
-          <h2 className="font-semibold text-lg m-0">Pending approvals</h2>
-          {open.length === 0 ? (
-            <div className="opacity-60 text-sm">Nothing waiting.</div>
-          ) : (
-            open.map(q => (
-              <div
-                key={q.id}
-                className="flex flex-wrap items-center justify-between gap-2 bg-warning/10 rounded-lg px-3 py-2"
-              >
-                <div>
-                  <span className="font-mono">#{q.id}</span> <span className="font-semibold">{q.amount} USDC</span> →{" "}
-                  {nameOf(q.to)} {q.memo && <span className="opacity-70">· invoice {q.memo}</span>}
-                  {tooLarge(q) && (
-                    <div className="text-xs opacity-80">
-                      Can&apos;t be approved now: the wallet holds only {usdc(balance!)} USDC.
+        <div className="grid gap-3 lg:gap-5 items-start lg:grid-cols-[1fr_24rem] lg:grid-rows-[auto_1fr]">
+          {/* Pending approvals */}
+          <Card
+            title="Pending approvals"
+            className={`lg:col-start-2 ${open.length > 0 ? "ring-2 ring-warning" : ""}`}
+            aside={
+              open.length > 0 ? (
+                <span className="rounded-xl bg-warning/25 px-3 py-1 text-sm font-medium">{open.length} waiting</span>
+              ) : (
+                <span className="text-sm text-base-content/70">Nothing waiting</span>
+              )
+            }
+          >
+            {open.length > 0 && (
+              <ul className="flex flex-col gap-2 mt-2">
+                {open.map(q => (
+                  <li
+                    key={q.id}
+                    className="rounded-2xl bg-warning/12 p-4 flex flex-wrap lg:flex-col lg:items-stretch items-center justify-between gap-3"
+                  >
+                    <div>
+                      <div className="text-xl font-semibold tracking-tight tabular-nums">{q.amount} USDC</div>
+                      <div className="text-sm text-base-content/75">
+                        to {nameOf(q.to)}
+                        {q.memo && ` · invoice ${q.memo}`} · #{q.id}
+                      </div>
+                      {tooLarge(q) && (
+                        <div className="text-sm text-error mt-1">
+                          Can&apos;t be approved now: the wallet holds only {usdc(balance!)} USDC.
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    className="btn btn-success btn-sm"
-                    disabled={!isOwner || !!busy || tooLarge(q)}
-                    onClick={() => send(`approve-${q.id}`, "approve", [BigInt(q.id)])}
-                  >
-                    {busy === `approve-${q.id}` ? <span className="loading loading-spinner loading-xs" /> : null}
-                    Approve
-                  </button>
-                  <button
-                    className="btn btn-outline btn-sm"
-                    disabled={!isOwner || !!busy}
-                    onClick={() => send(`reject-${q.id}`, "reject", [BigInt(q.id)])}
-                  >
-                    Reject
-                  </button>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      </section>
-
-      {/* Activity */}
-      <section className="card bg-base-100 shadow-sm">
-        <div className="card-body py-4 gap-2">
-          <div className="flex flex-wrap justify-between items-center gap-2">
-            <h2 className="font-semibold text-lg m-0">Activity</h2>
-            <div className="flex items-center gap-3 text-sm">
-              <div role="tablist" className="tabs tabs-box tabs-sm">
-                <button
-                  role="tab"
-                  className={`tab ${view === "reset" ? "tab-active" : ""}`}
-                  onClick={() => setView("reset")}
-                >
-                  This demo run
-                </button>
-                <button
-                  role="tab"
-                  className={`tab ${view === "all" ? "tab-active" : ""}`}
-                  onClick={() => setView("all")}
-                >
-                  All history
-                </button>
-              </div>
-            </div>
-          </div>
-          {activity.error && (
-            <div className="alert alert-error text-sm py-2">
-              Could not load activity: {String(activity.error.message)}
-            </div>
-          )}
-          {!data && !activity.error && <span className="loading loading-dots loading-md" />}
-          {data && data.rows.length === 0 && <div className="opacity-60 text-sm">No activity yet.</div>}
-          <ul className="flex flex-col gap-1">
-            {data?.rows.map(row => {
-              const s = toneStyle[row.tone];
-              const link = txLink(row);
-              return (
-                <li key={row.id} className={`flex items-center gap-3 rounded-lg px-3 py-2 ${s.row}`}>
-                  <span className={`shrink-0 w-6 h-6 rounded-full ${s.dot} text-xs flex items-center justify-center`}>
-                    {s.mark}
-                  </span>
-                  <div className="grow min-w-0">
-                    <div className={`font-medium ${row.tone === "blocked" ? "text-error" : ""}`}>{row.title}</div>
-                    <div className="text-xs opacity-70 truncate">{row.detail}</div>
-                  </div>
-                  <div className="text-xs opacity-60 shrink-0 text-right">
-                    {row.time ? formatTime(row.time) : ""}
-                    <br />
-                    {link ? (
-                      <a className="link" href={link} target="_blank" rel="noreferrer">
-                        basescan ↗
-                      </a>
-                    ) : (
-                      <span className="font-mono">{row.tx.slice(0, 10)}</span>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </section>
-
-      {/* Contracts */}
-      <section className="card bg-base-100 shadow-sm">
-        <div className="card-body py-4 gap-2">
-          <h2 className="font-semibold text-lg m-0">Contracts and verdicts</h2>
-          {data && data.contracts.length === 0 && <div className="opacity-60 text-sm">No contracts checked yet.</div>}
-          {data?.contracts.map(c => {
-            const matches = c.verdicts.filter(v => v.verdict === "FullMatch" || v.verdict === "PartialMatch").length;
-            return (
-              <div
-                key={c.subject}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2 bg-base-200"
-              >
-                <div>
-                  <span className="font-semibold">{c.label ?? shortAddress(c.subject)}</span>{" "}
-                  <span className="font-mono text-xs opacity-60">{shortAddress(c.subject)}</span>
-                  <div className="text-xs opacity-80 flex flex-wrap gap-1 mt-1">
-                    {c.verdicts.length === 0 && <span>no verifier results</span>}
-                    {c.verdicts.map(v => (
-                      <span
-                        key={v.verifier}
-                        className={`badge badge-sm ${v.verdict === "FullMatch" || v.verdict === "PartialMatch" ? "badge-success" : "badge-error"}`}
-                        title={v.verifier}
+                    <div className="flex gap-2">
+                      <button
+                        className="btn btn-success lg:grow disabled:text-base-content/65"
+                        disabled={!isOwner || !!busy || tooLarge(q)}
+                        onClick={() => send(`approve-${q.id}`, "approve", [BigInt(q.id)])}
                       >
-                        {verifierName(v.verifier)}: {v.verdict}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <div className={`font-semibold ${c.allowed ? "text-success" : "text-error"}`}>
-                  {c.allowed ? "✓ allowed" : "⛔ blocked"} · {c.reason} · {matches} match
-                  {quorum !== undefined ? ` (quorum ${quorum})` : ""}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+                        {busy === `approve-${q.id}` ? <span className="loading loading-spinner loading-xs" /> : null}
+                        Approve
+                      </button>
+                      <button
+                        className="btn bg-base-100 border-base-300 lg:grow disabled:text-base-content/65"
+                        disabled={!isOwner || !!busy}
+                        onClick={() => send(`reject-${q.id}`, "reject", [BigInt(q.id)])}
+                      >
+                        {busy === `reject-${q.id}` ? <span className="loading loading-spinner loading-xs" /> : null}
+                        Reject
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
 
-      <div className="text-xs opacity-50 text-center">
-        {data
-          ? `data: ${data.source} · block ${data.head}${data.fork ? ` · local fork of Base Sepolia at ${data.forkBlock}` : ""}`
-          : ""}
+          {/* Activity */}
+          <Card
+            title="Activity"
+            className="lg:col-start-1 lg:row-start-1 lg:row-span-2"
+            aside={
+              <div role="tablist" className="flex rounded-xl bg-base-200 p-1 text-sm">
+                {(
+                  [
+                    ["reset", "This demo run"],
+                    ["all", "All history"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    role="tab"
+                    aria-selected={view === key}
+                    className={`rounded-lg px-3.5 py-1 cursor-pointer ${
+                      view === key
+                        ? "bg-base-100 shadow-sm font-medium"
+                        : "text-base-content/70 hover:text-base-content"
+                    }`}
+                    onClick={() => setView(key)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            }
+          >
+            {activity.error && (
+              <div className="rounded-2xl bg-error/8 px-4 py-3 mt-2 text-sm text-error">
+                Could not load activity: {String(activity.error.message)}
+              </div>
+            )}
+            {!data && !activity.error && (
+              <div className="px-3 py-3">
+                <span className="loading loading-dots loading-md" />
+              </div>
+            )}
+            {data && data.rows.length === 0 && (
+              <div className="px-3 py-3 text-sm text-base-content/70">No activity yet.</div>
+            )}
+            <ul className="flex flex-col gap-1 mt-2">
+              {data?.rows.map(row => {
+                const { icon: Icon, mark, row: rowStyle } = toneStyle[row.tone];
+                const link = txLink(row);
+                return (
+                  <li
+                    key={row.id}
+                    className={`flex items-center gap-3 sm:gap-3.5 rounded-2xl px-2 sm:px-3 py-2.5 ${rowStyle}`}
+                  >
+                    <span className={`shrink-0 size-9 rounded-xl flex items-center justify-center ${mark}`}>
+                      <Icon className="size-4.5" strokeWidth={2} aria-hidden="true" />
+                    </span>
+                    <div className="grow min-w-0">
+                      <div className={`font-medium leading-snug ${row.tone === "blocked" ? "text-error" : ""}`}>
+                        {row.title}
+                      </div>
+                      <div className="text-xs text-base-content/70 mt-0.5 wrap-break-word">{row.detail}</div>
+                    </div>
+                    <div className="text-xs text-base-content/70 shrink-0 text-right tabular-nums">
+                      {row.time ? formatTime(row.time) : ""}
+                      <br />
+                      {link ? (
+                        <a
+                          className="inline-flex items-center gap-1 text-primary hover:underline"
+                          href={link}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Basescan <ArrowTopRightOnSquareIcon className="size-3" aria-hidden="true" />
+                        </a>
+                      ) : (
+                        <span className="font-mono">{row.tx.slice(0, 10)}</span>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
+
+          {/* Contracts */}
+          <Card
+            title="Contracts and verdicts"
+            className="lg:col-start-2"
+            aside={
+              quorum !== undefined && verifiers ? (
+                <span className="text-sm text-base-content/70">
+                  {quorum} of {verifiers.length} must match
+                </span>
+              ) : null
+            }
+          >
+            {data && data.contracts.length === 0 && (
+              <div className="px-3 py-3 text-sm text-base-content/70">No contracts checked yet.</div>
+            )}
+            <ul className="flex flex-col gap-2 mt-2">
+              {data?.contracts.map(c => {
+                const matches = c.verdicts.filter(v => isMatch(v.verdict)).length;
+                const Icon = c.allowed ? CheckIcon : NoSymbolIcon;
+                return (
+                  <li key={c.subject} className="rounded-2xl bg-base-200 p-4 flex flex-col gap-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="font-semibold">{c.label ?? shortAddress(c.subject)}</div>
+                        <div className="text-xs text-base-content/70">
+                          <AddressLink address={c.subject} />
+                        </div>
+                      </div>
+                      <div
+                        className={`inline-flex items-center gap-1.5 rounded-xl pl-2.5 pr-3 py-1 text-sm font-medium ${
+                          c.allowed ? "bg-success text-success-content" : "bg-error text-error-content"
+                        }`}
+                      >
+                        <Icon className="size-4" strokeWidth={2.2} aria-hidden="true" />
+                        {c.allowed ? "Allowed" : "Blocked"}
+                      </div>
+                    </div>
+                    {c.verdicts.length > 0 && (
+                      <div className="grid grid-cols-3 gap-1.5">
+                        {c.verdicts.map(v => (
+                          <div
+                            key={v.verifier}
+                            title={v.verifier}
+                            className="rounded-xl bg-base-100 px-2.5 py-2 min-w-0 text-center"
+                          >
+                            <div className="text-xs text-base-content/70 first-letter:uppercase truncate">
+                              {verifierName(v.verifier)}
+                            </div>
+                            <div
+                              className={`text-sm font-medium truncate ${isMatch(v.verdict) ? "text-success" : "text-error"}`}
+                            >
+                              {v.verdict}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <div className="text-xs text-base-content/70">
+                      {c.verdicts.length === 0
+                        ? `${c.reason} · no verifier results`
+                        : `${c.reason} · ${matches} of ${c.verdicts.length} verifiers match`}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
+        </div>
+
+        <div className="text-xs text-base-content/65 text-center">
+          {data
+            ? `Data: ${data.source} · block ${data.head}${data.fork ? ` · local fork of Base Sepolia at ${data.forkBlock}` : ""}`
+            : ""}
+        </div>
       </div>
     </div>
   );

@@ -1,9 +1,14 @@
+import { Geist_Mono, Inter, Raleway } from "next/font/google";
 import "@rainbow-me/rainbowkit/styles.css";
 import "@scaffold-ui/components/styles.css";
 import { ThemeProvider } from "next-themes";
 import { ScaffoldEthAppWithProviders } from "~~/components/ScaffoldEthAppWithProviders";
 import "~~/styles/globals.css";
 import { getMetadata } from "~~/utils/scaffold-eth/getMetadata";
+
+const sans = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const heading = Raleway({ subsets: ["latin"], variable: "--font-raleway" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
 export const metadata = getMetadata({
   title: "Guardify",
@@ -12,9 +17,9 @@ export const metadata = getMetadata({
 
 const ScaffoldEthApp = ({ children }: { children: React.ReactNode }) => {
   return (
-    <html suppressHydrationWarning className={``}>
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${heading.variable} ${mono.variable}`}>
       <body>
-        <ThemeProvider enableSystem>
+        <ThemeProvider forcedTheme="light" defaultTheme="light" enableSystem={false} storageKey="guardify-theme">
           <ScaffoldEthAppWithProviders>{children}</ScaffoldEthAppWithProviders>
         </ThemeProvider>
       </body>

@@ -9,14 +9,12 @@ import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { Balance } from "@scaffold-ui/components";
 import { getBlockExplorerAddressLink } from "@scaffold-ui/hooks";
 import { Address } from "viem";
-import { useNetworkColor } from "~~/hooks/scaffold-eth";
 import { useTargetNetwork } from "~~/hooks/scaffold-eth/useTargetNetwork";
 
 /**
  * Custom Wagmi Connect Button (watch balance + custom design)
  */
 export const RainbowKitCustomConnectButton = () => {
-  const networkColor = useNetworkColor();
   const { targetNetwork } = useTargetNetwork();
 
   return (
@@ -48,11 +46,10 @@ export const RainbowKitCustomConnectButton = () => {
                   minHeight: "0",
                   height: "auto",
                   fontSize: "0.8em",
+                  color: "inherit",
                 }}
               />
-              <span className="text-xs" style={{ color: networkColor }}>
-                {chain.name}
-              </span>
+              <span className="text-xs opacity-75">{chain.name}</span>
             </div>
             <AddressInfoDropdown
               address={account.address as Address}
