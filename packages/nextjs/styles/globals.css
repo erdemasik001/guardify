@@ -5,67 +5,55 @@
 @theme {
   --shadow-center: 0 0 12px -2px rgb(0 0 0 / 0.05);
   --animate-pulse-fast: pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+
+  --shadow-card: 0 1px 2px rgb(52 56 120 / 0.04), 0 10px 30px -14px rgb(52 56 120 / 0.16);
+}
+
+@theme inline {
+  --font-heading: var(--font-raleway), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 @plugin "daisyui" {
-  themes:
-    light,
-    dark --prefersdark;
+  themes: light --default;
 }
 
+/* One light theme, after the "Light Webflow Agency" template by FasterUI: soft white cards on a pale blue page. */
 @plugin "daisyui/theme" {
   name: "light";
+  default: true;
+  color-scheme: light;
 
-  --color-primary: #93bbfb;
-  --color-primary-content: #212638;
-  --color-secondary: #dae8ff;
-  --color-secondary-content: #212638;
-  --color-accent: #93bbfb;
-  --color-accent-content: #212638;
-  --color-neutral: #212638;
+  --color-primary: #4a3ff0;
+  --color-primary-content: #ffffff;
+  --color-secondary: #eceeff;
+  --color-secondary-content: #22232e;
+  --color-accent: #e85bcb;
+  --color-accent-content: #22232e;
+  --color-neutral: #22232e;
   --color-neutral-content: #ffffff;
   --color-base-100: #ffffff;
-  --color-base-200: #f4f8ff;
-  --color-base-300: #dae8ff;
-  --color-base-content: #212638;
-  --color-info: #93bbfb;
-  --color-success: #34eeb6;
-  --color-warning: #ffcf72;
-  --color-error: #ff8863;
+  --color-base-200: #f6f7ff;
+  --color-base-300: #e4e6f5;
+  --color-base-content: #22232e;
+  --color-info: #4a3ff0;
+  --color-info-content: #ffffff;
+  --color-success: #0f7f5a;
+  --color-success-content: #ffffff;
+  --color-warning: #f3b23c;
+  --color-warning-content: #22232e;
+  --color-error: #cf2f4d;
+  --color-error-content: #ffffff;
 
-  --radius-field: 0rem;
-  --radius-box: 0rem;
-  --radius-selector: 0rem;
-
-  --tt-tailw: 6px;
-}
-
-@plugin "daisyui/theme" {
-  name: "dark";
-
-  --color-primary: #212638;
-  --color-primary-content: #f9fbff;
-  --color-secondary: #323f61;
-  --color-secondary-content: #f9fbff;
-  --color-accent: #4969a6;
-  --color-accent-content: #f9fbff;
-  --color-neutral: #f9fbff;
-  --color-neutral-content: #385183;
-  --color-base-100: #385183;
-  --color-base-200: #2a3655;
-  --color-base-300: #212638;
-  --color-base-content: #f9fbff;
-  --color-info: #385183;
-  --color-success: #34eeb6;
-  --color-warning: #ffcf72;
-  --color-error: #ff8863;
-
-  --radius-field: 0rem;
-  --radius-box: 0rem;
-  --radius-selector: 0rem;
+  --radius-field: 0.875rem;
+  --radius-box: 1.5rem;
+  --radius-selector: 0.75rem;
+  --depth: 0;
+  --noise: 0;
 
   --tt-tailw: 6px;
-  --tt-bg: var(--color-primary);
+  --tt-bg: var(--color-base-100);
 }
 
 /*
@@ -82,7 +70,7 @@
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentColor);
+    border-color: var(--color-base-300);
   }
 
   p {
@@ -109,6 +97,26 @@
 
 .btn {
   box-shadow: none;
+}
+
+/* Raleway's default figures are old-style and sit unevenly on the line. */
+.font-heading {
+  font-variant-numeric: lining-nums;
+}
+
+.footer-glow {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Fades in through a mask: a gradient laid over the colours leaves a hairline along the top edge. */
+.footer-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(100deg, #f3936f, #ea62a4 32%, #c33fd6 55%, #7a3ff0 76%, #5a62ff);
+  mask-image: linear-gradient(to bottom, transparent, #000 70%);
 }
 
 .link {

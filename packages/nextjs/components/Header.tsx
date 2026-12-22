@@ -1,55 +1,22 @@
 "use client";
 
-import React, { useRef } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { hardhat } from "viem/chains";
-import { Bars3Icon, BugAntIcon, ShieldCheckIcon } from "@heroicons/react/24/outline";
+import { GuardifyLogo } from "~~/components/GuardifyLogo";
 import { FaucetButton, RainbowKitCustomConnectButton } from "~~/components/scaffold-eth";
-import { useOutsideClick, useTargetNetwork } from "~~/hooks/scaffold-eth";
+import { useTargetNetwork } from "~~/hooks/scaffold-eth";
+import { WALLET } from "~~/utils/guardify/config";
 
-type HeaderMenuLink = {
-  label: string;
-  href: string;
-  icon?: React.ReactNode;
-};
+const REPO = "https://github.com/erdemasik001/guardify";
 
-export const menuLinks: HeaderMenuLink[] = [
-  {
-    label: "Dashboard",
-    href: "/",
-  },
-  {
-    label: "Debug Contracts",
-    href: "/debug",
-    icon: <BugAntIcon className="h-4 w-4" />,
-  },
+export const siteLinks = [
+  { label: "How it works", href: `${REPO}#readme` },
+  { label: "Evidence", href: `${REPO}/blob/main/docs/evidence.md` },
+  { label: "Contract", href: `https://sepolia.basescan.org/address/${WALLET}#code` },
+  { label: "Source", href: REPO },
 ];
 
-export const HeaderMenuLinks = () => {
-  const pathname = usePathname();
-
-  return (
-    <>
-      {menuLinks.map(({ label, href, icon }) => {
-        const isActive = pathname === href;
-        return (
-          <li key={href} className="h-full">
-            <Link
-              href={href}
-              className={`${
-                isActive ? "bg-base-300" : ""
-              } hover:bg-base-300 focus:!bg-base-300 h-full px-4 text-sm gap-2 flex items-center whitespace-nowrap`}
-            >
-              {icon}
-              <span>{label}</span>
-            </Link>
-          </li>
-        );
-      })}
-    </>
-  );
-};
+const linkStyle = "px-3 lg:px-4 py-1.5 rounded-xl text-sm hover:bg-base-100/70 whitespace-nowrap";
 
 /**
  * Site header
@@ -58,44 +25,30 @@ export const Header = () => {
   const { targetNetwork } = useTargetNetwork();
   const isLocalNetwork = targetNetwork.id === hardhat.id;
 
-  const burgerMenuRef = useRef<HTMLDetailsElement>(null);
-  useOutsideClick(burgerMenuRef, () => {
-    burgerMenuRef.current?.removeAttribute("open");
-  });
-
   return (
-    <div className="sticky lg:static top-0 navbar bg-base-100 min-h-16 shrink-0 justify-between z-20 border-b-2 border-base-300 p-0 sm:px-2">
-      <div className="navbar-start w-auto self-stretch">
-        <details className="dropdown" ref={burgerMenuRef}>
-          <summary className="ml-1 btn btn-ghost lg:hidden hover:bg-transparent">
-            <Bars3Icon className="h-1/2" />
-          </summary>
-          <ul
-            className="menu menu-compact dropdown-content mt-3 p-2 shadow-lg bg-base-100 w-52"
-            onClick={() => {
-              burgerMenuRef.current?.removeAttribute("open");
-            }}
-          >
-            <HeaderMenuLinks />
-          </ul>
-        </details>
-        <Link href="/" className="hidden lg:flex items-center gap-2 ml-4 mr-6 shrink-0">
-          <ShieldCheckIcon className="w-9 h-9 text-success" />
-          <div className="flex flex-col">
-            <span className="font-bold leading-tight">Guardify</span>
-            <span className="text-xs">
-              agent wallet · {isLocalNetwork ? "local fork of Base Sepolia" : "Base Sepolia"}
-            </span>
-          </div>
+    <header className="relative z-20 shrink-0">
+      <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 h-18 flex items-center justify-between gap-4">
+        <Link href="/" className="flex items-center gap-2.5 shrink-0 font-heading text-xl font-bold lg:flex-1">
+          <GuardifyLogo />
+          Guardify
         </Link>
-        <ul className="hidden lg:flex lg:flex-nowrap h-full m-0 p-0 list-none">
-          <HeaderMenuLinks />
-        </ul>
+        <nav className="hidden md:flex items-center rounded-2xl p-1.5 bg-base-100/45 ring-1 ring-base-100/80 backdrop-blur-xl">
+          {siteLinks.map(({ label, href }) => (
+            <a key={href} href={href} target="_blank" rel="noreferrer" className={linkStyle}>
+              {label}
+            </a>
+          ))}
+          {isLocalNetwork && (
+            <Link href="/debug" className={linkStyle}>
+              Debug
+            </Link>
+          )}
+        </nav>
+        <div className="flex items-center justify-end shrink-0 lg:flex-1">
+          <RainbowKitCustomConnectButton />
+          {isLocalNetwork && <FaucetButton />}
+        </div>
       </div>
-      <div className="navbar-end grow mr-4">
-        <RainbowKitCustomConnectButton />
-        {isLocalNetwork && <FaucetButton />}
-      </div>
-    </div>
+    </header>
   );
 };
