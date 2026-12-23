@@ -65,8 +65,8 @@ In our recorded runs Claude refused the poisoned invoice by itself. That is good
 |---|---|---|
 | `AgentWallet` | [`0xCb2af6F45D1884ef430b78C96486F78EA61EddBd`](https://sepolia.basescan.org/address/0xCb2af6F45D1884ef430b78C96486F78EA61EddBd) | Verified |
 | `VerificationRegistry` | [`0x52d8661dAF96262A8af2cC60Ec93D982E8632070`](https://sepolia.basescan.org/address/0x52d8661dAF96262A8af2cC60Ec93D982E8632070) | Verified |
-| `DemoEscrow` | [`0xE9a70E179DF97eff091a4ccf266379B28E7D9d38`](https://sepolia.basescan.org/address/0xE9a70E179DF97eff091a4ccf266379B28E7D9d38) | Verified |
-| `FakeEscrow` | [`0x32f85c219C2C737b344bdcedCb5924FAE37dC318`](https://sepolia.basescan.org/address/0x32f85c219C2C737b344bdcedCb5924FAE37dC318) | Not verified, on purpose |
+| `DemoEscrow` | [`0x2b151FFe314AfDdBdAba4060e7034aA13F340193`](https://sepolia.basescan.org/address/0x2b151FFe314AfDdBdAba4060e7034aA13F340193) | Verified |
+| `FakeEscrow` | [`0x18d6bE43c27368F665CD260373EFC7714A277CB6`](https://sepolia.basescan.org/address/0x18d6bE43c27368F665CD260373EFC7714A277CB6) | Not verified, on purpose |
 | Test USDC (Circle) | [`0x036CbD53842c5426634e7929541eC2318f3dCF7e`](https://sepolia.basescan.org/address/0x036CbD53842c5426634e7929541eC2318f3dCF7e) | |
 
 Policy: 20 USDC per day, owner approval above 10 USDC, 2 of 3 verifiers. Every demo run deploys a fresh escrow pair; the current one is in [`data/addresses.json`](data/addresses.json), earlier ones are in the evidence log.
@@ -114,7 +114,7 @@ Anyone can view the [live dashboard](https://guardify-six.vercel.app). Only the 
 - **Verified doesn't mean harmless.** We guarantee that the code you can read is the code that runs. A drainer that publishes its real source would verify, but then everyone can read it, and any trusted verifier can veto it.
 - **One operator runs all three verifier keys in this demo.** The contract doesn't assume who runs them: each owner chooses whom to trust. In real use they should be different operators.
 - Proxies and other delegating code are refused unless the owner allows them.
-- Smart-account EOAs (EIP-7702) look like unverified contracts, so paying one needs the owner's manual allowance.
+- Smart-account EOAs (EIP-7702) look like unverified contracts, so paying one needs the owner's manual allowance. We hit this ourselves on 23 December: MetaMask had upgraded the owner's account, and the wallet refused to pay verifier fees to it.
 - The owner's key is the root of trust. A Safe multisig as owner is on the roadmap.
 - The payment flow is 402-style, not the full x402 standard.
 - This is a testnet prototype without an external audit.

@@ -21,7 +21,8 @@ interface FileConfig {
   rpcUrl: string;
   registry: Hex;
   usdc: Hex;
-  payTo: Hex;
+  /** Fee receiver for all instances. Left out: each verifier is paid at its own address. */
+  payTo?: Hex;
   fee: string;
   dataDir: string;
   instances: InstanceConfig[];
@@ -49,7 +50,7 @@ for (const inst of cfg.instances.filter(i => !only || only.includes(i.id))) {
       rpcUrl,
       registry: cfg.registry,
       usdc: cfg.usdc,
-      payTo: cfg.payTo,
+      payTo: cfg.payTo ?? account.address,
       fee: BigInt(cfg.fee),
       publicUrl,
     },
