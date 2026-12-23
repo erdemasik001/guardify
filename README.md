@@ -4,7 +4,7 @@
 
 A smart wallet for AI agents that limits how much they spend, and also where: unverified contracts are refused on-chain.
 
-**[Live dashboard](https://guardify-six.vercel.app)** · [Architecture](docs/architecture.md) · [Evidence with transaction links](docs/evidence.md) · Base Sepolia (testnet only)
+**[Live dashboard](https://guardify-six.vercel.app)** · **[Demo video (2:56, captions, no sound)](https://youtu.be/aJeEisNm258)** · [Deck](https://docs.google.com/presentation/d/1aU_sgRAWlQR1cB8mmNo1GTqtdlnHDs8F/edit?usp=sharing) · [Architecture](docs/architecture.md) · [Evidence with transaction links](docs/evidence.md) · Base Sepolia (testnet only)
 
 Built for ChainShift 2026 (Hack4Hack), problem statement PS-02 "AI agents with onchain wallets".
 
