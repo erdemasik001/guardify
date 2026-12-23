@@ -17,7 +17,7 @@
 | `rpcUrl` | `https://sepolia.base.org` | lib-sourcify chain config uses `rpcs: [{ rpc }]` |
 | `registry` | `VerificationRegistry` address | |
 | `usdc` | `0x036CbD53842c5426634e7929541eC2318f3dCF7e` | fee token |
-| `payTo` | the owner EOA | fee receiver, not a signing key. Decided 2026-12-18: all three instances pay to the owner, so testnet fees flow back to whoever refills the wallet |
+| `payTo` | optional, left out | fee receiver for all instances. Left out, each verifier is paid at its own address (since 2026-12-23). Before that all three used the owner EOA, until MetaMask turned it into an EIP-7702 smart account and the wallet refused to pay it (T12) |
 | `fee` | `100000` | 0.10 USDC in base units (6 decimals); below the 10 USDC approval threshold |
 | `instances[]` | `{ id, port, keystore }` | `v1`/`v2`/`v3` on 8701–8703 with `guardify-verifier1..3` |
 | `dataDir` | `.data/base-sepolia` | per-instance JSON store (gitignored) |

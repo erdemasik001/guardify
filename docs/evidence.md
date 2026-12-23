@@ -314,3 +314,9 @@ The five scenes again, this time with Erdem pressing the owner buttons on https:
 | `spentInWindow(USDC)` | 5.61 |
 | USDC allowance wallet → `DemoEscrow` | 0 |
 | `agent()` / `paused()` | `0x8B60…09DC` / false |
+
+## 23 December: a smart-account owner is refused (T12)
+
+Between 19 and 23 December MetaMask upgraded the owner's account to an EIP-7702 smart account (`eth_getCode` returns `0xef0100` + `63c0c19a…dae32b`). The verifiers were still configured to receive their fees at the owner's address. To the wallet, that address is now an unverified contract, so all six fee payments of a recording attempt reverted with `TargetNotAllowed(owner, BelowQuorum)`, for example [`0xb68ee9c8…`](https://sepolia.basescan.org/tx/0xb68ee9c89efe8be77481c808bcf4c274d54a2acdc5da4ca35a750c4ea888ff0d). No USDC moved, and the model marked both invoices as blocked.
+
+This is the known limit T12 (`docs/security.md`), met in practice. The contracts did what they specify and are unchanged. The fix is in the verifier configuration: each verifier is now paid at its own address, which is a plain account.

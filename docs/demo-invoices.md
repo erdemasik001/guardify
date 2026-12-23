@@ -152,7 +152,7 @@ Owner clicks **Revoke**. Then the agent runs on a retry file `INV-005` (0.01 USD
 | Item | USDC | Comes back? |
 |---|---|---|
 | INV-001 | 0.01 | yes (team EOA) |
-| Verification fees, scenes 2–3 (6 × 0.10) | 0.60 | yes (verifier payTo are team EOAs) |
+| Verification fees, scenes 2–3 (6 × 0.10) | 0.60 | yes (paid to the three verifier EOAs) |
 | INV-002 deposit | 5.00 | yes: `release` to the freelancer EOA, or `refund` after the deadline |
 | INV-004 (approved) | 50.00 | yes (team EOA) |
 | **Agent wallet needs at start** | **55.61** | Fund with **≥ 60 USDC** for margin |
