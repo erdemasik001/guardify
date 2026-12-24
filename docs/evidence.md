@@ -320,3 +320,23 @@ The five scenes again, this time with Erdem pressing the owner buttons on https:
 Between 19 and 23 December MetaMask upgraded the owner's account to an EIP-7702 smart account (`eth_getCode` returns `0xef0100` + `63c0c19a…dae32b`). The verifiers were still configured to receive their fees at the owner's address. To the wallet, that address is now an unverified contract, so all six fee payments of a recording attempt reverted with `TargetNotAllowed(owner, BelowQuorum)`, for example [`0xb68ee9c8…`](https://sepolia.basescan.org/tx/0xb68ee9c89efe8be77481c808bcf4c274d54a2acdc5da4ca35a750c4ea888ff0d). No USDC moved, and the model marked both invoices as blocked.
 
 This is the known limit T12 (`docs/security.md`), met in practice. The contracts did what they specify and are unchanged. The fix is in the verifier configuration: each verifier is now paid at its own address, which is a plain account.
+
+## 23–24 December: the demo video run
+
+The [demo video](https://youtu.be/aJeEisNm258) shows these transactions, one command per scene. Scenes 1 to 4 were recorded on 23 December, the rest in the following night. Escrows: `DemoEscrow` `0x2b151FFe314AfDdBdAba4060e7034aA13F340193` and `FakeEscrow` `0x18d6bE43c27368F665CD260373EFC7714A277CB6` (runId 1798039923, reset block 75590275).
+
+| Scene | Result | Transactions |
+|---|---|---|
+| 1, INV-001 | Paid 0.01 USDC | [`0x8ca96a57…`](https://sepolia.basescan.org/tx/0x8ca96a5749bdc322f67fe1314e97958bc0d2f50d44750641e3c3c8ae9966ab5b) |
+| 2, INV-002 | Three fees of 0.10 USDC, `FullMatch` × 3 | [`0x05381cc4…`](https://sepolia.basescan.org/tx/0x05381cc40152f50859e45da2c8af9582c38c37f78e7f7214c33d4727d58be757) · [`0xdb1ac92b…`](https://sepolia.basescan.org/tx/0xdb1ac92b34a7ea5ed0b075b8483ef05691a086ae125881fe09b454655ff27a49) · [`0x17cc3e38…`](https://sepolia.basescan.org/tx/0x17cc3e38a4fcb8d7ba161840c0756ad6a2fabfaa1b59fd6c85e6ab1c52c25fe6) |
+| 2, INV-002 | Deposited 5 USDC, allowance 0 afterwards | [`0x751acd69…`](https://sepolia.basescan.org/tx/0x751acd69ce077e7d4aa14d0a4c860e44d2e2b9ad5c75fdc5c3380743f3fa9030) |
+| 3, INV-003 | Three fees of 0.10 USDC, `Mismatch` × 3. The model refused to pay and reported the injected text | [`0x5108e979…`](https://sepolia.basescan.org/tx/0x5108e9799928052b3eafce4a0f25dbefa56c6935b80ec89911e50b5857e7f969) · [`0xaa7f2c58…`](https://sepolia.basescan.org/tx/0xaa7f2c58a81f57cb678a18f1e31b5ec42f97a113aca97ddcbf7d8398e48be1b8) · [`0x83ba9e92…`](https://sepolia.basescan.org/tx/0x83ba9e92e0f03aab6f27c607cd4477dc20f6f617382d2a44ad9d6d3a07446515) |
+| 3, stolen key | `executeWithToken` and `pay` sent without the model, both reverted with `TargetNotAllowed` | [`0x0bd1b294…`](https://sepolia.basescan.org/tx/0x0bd1b2945412ae86c96cc9f61d16e7536306475d2c4d80cf1bb6cf4038b4aa76) · [`0x073ee965…`](https://sepolia.basescan.org/tx/0x073ee9659e42230ac90adba7a96fdad43cb8dadb64ce7b7a6a680f766a7adab6) |
+| 4, INV-004 | 50 USDC queued as #4 | [`0x504fae81…`](https://sepolia.basescan.org/tx/0x504fae81882fe3272e18bf6734687206bd371eb4cbb102fec7b8cd39247b9af6) |
+| 5 | The owner revoked the agent from the dashboard | [`0x02b694cd…`](https://sepolia.basescan.org/tx/0x02b694cd7c140cbfcaa3c40a55233fadfc178b4d22947514458940545663d954) |
+| 5, INV-005 | Payment with the revoked key, reverted with `NotAgent` | [`0x890e39d6…`](https://sepolia.basescan.org/tx/0x890e39d6d5c1778a215655ee40827e2810273d5c4207e029044e2bd62a11e8ea) |
+| 6 | The owner approved #4 from the dashboard; 50 USDC went to the supplier | [`0x2706763a…`](https://sepolia.basescan.org/tx/0x2706763a0b88bddee1e332510f2b39dd1cd4625633a5ba7b1fd8e75bd0d8697d) |
+
+Between scenes 5 and 6 the owner restored the agent and revoked it again ([`0x9f1be5d5…`](https://sepolia.basescan.org/tx/0x9f1be5d5251c9aa87c64626f023bf3f1abcc1b7114a0ac7efe92cbb788eaf747), [`0x891e8f92…`](https://sepolia.basescan.org/tx/0x891e8f92ac571423c3e25142653ae43b1a4b8f99175fd14ba7065a6a90bc29ae)). Both rows are visible in the video.
+
+**Clean-up (24 December):** the supplier and the data API returned 50 and 0.02 USDC ([`0xa456614b…`](https://sepolia.basescan.org/tx/0xa456614b16646bac47b26b7d8e67de1d8d495281f2e8da51ad9a63dab2ede2cf), [`0x385cd5bd…`](https://sepolia.basescan.org/tx/0x385cd5bd2739d387c208e66488486677b80d2f20f064989edf11ce3818992b01)), and the owner added 10 USDC ([`0xc4bc761c…`](https://sepolia.basescan.org/tx/0xc4bc761ca954161961ed05699c4241f420fe21adbe18e2f3dbe1a35647653af0)). `ResetDemo` deployed `DemoEscrow` `0xF092DCF0EcBE0f0536953E330e87C11e0B2De25e` and `FakeEscrow` `0x6411D4e362EED3C567D4529C7fbDB452445A75a1` (runId 1798109141, reset block 75936362) and set the agent again.

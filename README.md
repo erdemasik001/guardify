@@ -65,11 +65,11 @@ In our recorded runs Claude refused the poisoned invoice by itself. That is good
 |---|---|---|
 | `AgentWallet` | [`0xCb2af6F45D1884ef430b78C96486F78EA61EddBd`](https://sepolia.basescan.org/address/0xCb2af6F45D1884ef430b78C96486F78EA61EddBd) | Verified |
 | `VerificationRegistry` | [`0x52d8661dAF96262A8af2cC60Ec93D982E8632070`](https://sepolia.basescan.org/address/0x52d8661dAF96262A8af2cC60Ec93D982E8632070) | Verified |
-| `DemoEscrow` | [`0x2b151FFe314AfDdBdAba4060e7034aA13F340193`](https://sepolia.basescan.org/address/0x2b151FFe314AfDdBdAba4060e7034aA13F340193) | Verified |
-| `FakeEscrow` | [`0x18d6bE43c27368F665CD260373EFC7714A277CB6`](https://sepolia.basescan.org/address/0x18d6bE43c27368F665CD260373EFC7714A277CB6) | Not verified, on purpose |
+| `DemoEscrow` | [`0xF092DCF0EcBE0f0536953E330e87C11e0B2De25e`](https://sepolia.basescan.org/address/0xF092DCF0EcBE0f0536953E330e87C11e0B2De25e) | Verified |
+| `FakeEscrow` | [`0x6411D4e362EED3C567D4529C7fbDB452445A75a1`](https://sepolia.basescan.org/address/0x6411D4e362EED3C567D4529C7fbDB452445A75a1) | Not verified, on purpose |
 | Test USDC (Circle) | [`0x036CbD53842c5426634e7929541eC2318f3dCF7e`](https://sepolia.basescan.org/address/0x036CbD53842c5426634e7929541eC2318f3dCF7e) | |
 
-Policy: 20 USDC per day, owner approval above 10 USDC, 2 of 3 verifiers. Every demo run deploys a fresh escrow pair; the current one is in [`data/addresses.json`](data/addresses.json), earlier ones are in the evidence log.
+Policy: 20 USDC per day, owner approval above 10 USDC, 2 of 3 verifiers. Every demo run deploys a fresh escrow pair; the current one is in [`data/addresses.json`](data/addresses.json), earlier ones are in the evidence log. The demo video uses `DemoEscrow` [`0x2b151FFe314AfDdBdAba4060e7034aA13F340193`](https://sepolia.basescan.org/address/0x2b151FFe314AfDdBdAba4060e7034aA13F340193) and `FakeEscrow` [`0x18d6bE43c27368F665CD260373EFC7714A277CB6`](https://sepolia.basescan.org/address/0x18d6bE43c27368F665CD260373EFC7714A277CB6).
 
 ## Run it
 
