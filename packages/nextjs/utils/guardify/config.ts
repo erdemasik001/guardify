@@ -59,6 +59,8 @@ const previous: Record<string, string> = {
   "0xC73C029f25c2f18c9D2eE884DBb55eEbfa6a5600": "FakeEscrow (run 4)",
   "0xE9a70E179DF97eff091a4ccf266379B28E7D9d38": "DemoEscrow (run 5)",
   "0x32f85c219C2C737b344bdcedCb5924FAE37dC318": "FakeEscrow (run 5)",
+  "0x2b151FFe314AfDdBdAba4060e7034aA13F340193": "DemoEscrow (run 6)",
+  "0x18d6bE43c27368F665CD260373EFC7714A277CB6": "FakeEscrow (run 6)",
 };
 
 export const LABELS: Record<string, string> = Object.fromEntries([
